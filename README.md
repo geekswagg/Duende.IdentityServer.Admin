@@ -72,6 +72,7 @@ configuration health, auditing, and security from one modern interface.
 - [Running via Docker](#-running-via-docker-optional)
 - [EF Core & Data Access](#️-ef-core--data-access)
 - [Authentication & Authorization](#-authentication--authorization)
+- [Multitenancy & White-labelling](#-multitenancy--white-labelling)
 - [Azure Key Vault Integration](#-azure-key-vault-integration)
 - [Logging](#-logging)
 - [Audit Logging](#-audit-logging)
@@ -391,6 +392,24 @@ dotnet run /seed
 ```
 
 ---
+
+## 🏢 Multitenancy & White-labelling
+
+This fork adds organization/project multitenancy and a configuration-driven
+branding layer on top of the upstream admin UI.
+
+- Users register applications under **`/o/{organization}/p/{project}`**. A
+  project owns its clients, API resources, API scopes and identity resources;
+  identity providers, keys and users stay deployment-wide.
+- Isolation is enforced in the data layer by EF global query filters on a
+  `ProjectId` column, and at the route boundary by a membership check.
+- Roles inside an organization are **Owner > Admin > Member**, with invitations
+  by e-mail.
+- Product name, logo, favicon, accent colour and footer links come from the
+  `Branding` section of `appsettings.json`.
+
+See **[docs/Multitenancy.md](docs/Multitenancy.md)** for the design, the
+authorization rules and the migration notes.
 
 ## 🔐 Authentication & Authorization
 

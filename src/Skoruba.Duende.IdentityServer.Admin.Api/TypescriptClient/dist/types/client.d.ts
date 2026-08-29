@@ -2,21 +2,21 @@ export declare class WebApiClientBase {
     protected transformOptions(options: RequestInit): Promise<RequestInit>;
 }
 export interface IApiResourcesClient {
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ApiResourcesApiDto>;
-    post(apiResourceApi: ApiResourceApiDto): Promise<ApiResourceApiDto>;
-    put(apiResourceApi: ApiResourceApiDto): Promise<void>;
-    canInsertApiResource(id: number | undefined, name: string | null | undefined): Promise<boolean>;
-    canInsertApiResourceProperty(id: number | undefined, key: string | null | undefined): Promise<boolean>;
-    get2(id: number): Promise<ApiResourceApiDto>;
-    delete(id: number): Promise<void>;
-    getSecrets(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiSecretsApiDto>;
-    postSecret(id: number, clientSecretApi: ApiSecretApiDto): Promise<ApiSecretApiDto>;
-    getSecret(secretId: number): Promise<ApiSecretApiDto>;
-    deleteSecret(secretId: number): Promise<void>;
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiResourcePropertiesApiDto>;
-    postProperty(id: number, apiPropertyApi: ApiResourcePropertyApiDto): Promise<ApiResourcePropertyApiDto>;
-    getProperty(propertyId: number): Promise<ApiResourcePropertyApiDto>;
-    deleteProperty(propertyId: number): Promise<void>;
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiResourcesApiDto>;
+    post(organizationSlug: string, projectSlug: string, apiResourceApi: ApiResourceApiDto): Promise<ApiResourceApiDto>;
+    put(organizationSlug: string, projectSlug: string, apiResourceApi: ApiResourceApiDto): Promise<void>;
+    canInsertApiResource(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
+    canInsertApiResourceProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<ApiResourceApiDto>;
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
+    getSecrets(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiSecretsApiDto>;
+    postSecret(id: number, organizationSlug: string, projectSlug: string, clientSecretApi: ApiSecretApiDto): Promise<ApiSecretApiDto>;
+    getSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<ApiSecretApiDto>;
+    deleteSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<void>;
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiResourcePropertiesApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, apiPropertyApi: ApiResourcePropertyApiDto): Promise<ApiResourcePropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ApiResourcePropertyApiDto>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 }
 export declare class ApiResourcesClient extends WebApiClientBase implements IApiResourcesClient {
     private http;
@@ -25,49 +25,49 @@ export declare class ApiResourcesClient extends WebApiClientBase implements IApi
     constructor(baseUrl?: string, http?: {
         fetch(url: RequestInfo, init?: RequestInit): Promise<Response>;
     });
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ApiResourcesApiDto>;
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiResourcesApiDto>;
     protected processGet(response: Response): Promise<ApiResourcesApiDto>;
-    post(apiResourceApi: ApiResourceApiDto): Promise<ApiResourceApiDto>;
+    post(organizationSlug: string, projectSlug: string, apiResourceApi: ApiResourceApiDto): Promise<ApiResourceApiDto>;
     protected processPost(response: Response): Promise<ApiResourceApiDto>;
-    put(apiResourceApi: ApiResourceApiDto): Promise<void>;
+    put(organizationSlug: string, projectSlug: string, apiResourceApi: ApiResourceApiDto): Promise<void>;
     protected processPut(response: Response): Promise<void>;
-    canInsertApiResource(id: number | undefined, name: string | null | undefined): Promise<boolean>;
+    canInsertApiResource(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
     protected processCanInsertApiResource(response: Response): Promise<boolean>;
-    canInsertApiResourceProperty(id: number | undefined, key: string | null | undefined): Promise<boolean>;
+    canInsertApiResourceProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
     protected processCanInsertApiResourceProperty(response: Response): Promise<boolean>;
-    get2(id: number): Promise<ApiResourceApiDto>;
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<ApiResourceApiDto>;
     protected processGet2(response: Response): Promise<ApiResourceApiDto>;
-    delete(id: number): Promise<void>;
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDelete(response: Response): Promise<void>;
-    getSecrets(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiSecretsApiDto>;
+    getSecrets(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiSecretsApiDto>;
     protected processGetSecrets(response: Response): Promise<ApiSecretsApiDto>;
-    postSecret(id: number, clientSecretApi: ApiSecretApiDto): Promise<ApiSecretApiDto>;
+    postSecret(id: number, organizationSlug: string, projectSlug: string, clientSecretApi: ApiSecretApiDto): Promise<ApiSecretApiDto>;
     protected processPostSecret(response: Response): Promise<ApiSecretApiDto>;
-    getSecret(secretId: number): Promise<ApiSecretApiDto>;
+    getSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<ApiSecretApiDto>;
     protected processGetSecret(response: Response): Promise<ApiSecretApiDto>;
-    deleteSecret(secretId: number): Promise<void>;
+    deleteSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDeleteSecret(response: Response): Promise<void>;
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiResourcePropertiesApiDto>;
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiResourcePropertiesApiDto>;
     protected processGetProperties(response: Response): Promise<ApiResourcePropertiesApiDto>;
-    postProperty(id: number, apiPropertyApi: ApiResourcePropertyApiDto): Promise<ApiResourcePropertyApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, apiPropertyApi: ApiResourcePropertyApiDto): Promise<ApiResourcePropertyApiDto>;
     protected processPostProperty(response: Response): Promise<ApiResourcePropertyApiDto>;
-    getProperty(propertyId: number): Promise<ApiResourcePropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ApiResourcePropertyApiDto>;
     protected processGetProperty(response: Response): Promise<ApiResourcePropertyApiDto>;
-    deleteProperty(propertyId: number): Promise<void>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDeleteProperty(response: Response): Promise<void>;
 }
 export interface IApiScopesClient {
-    getScopes(search: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ApiScopesApiDto>;
-    postScope(apiScopeApi: ApiScopeApiDto): Promise<ApiScopeApiDto>;
-    putScope(apiScopeApi: ApiScopeApiDto): Promise<void>;
-    canInsertApiScope(id: number | undefined, name: string | null | undefined): Promise<boolean>;
-    canInsertApiScopeProperty(id: number | undefined, key: string | null | undefined): Promise<boolean>;
-    getScope(id: number): Promise<ApiScopeApiDto>;
-    deleteScope(id: number): Promise<void>;
-    getScopeProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiScopePropertiesApiDto>;
-    postProperty(id: number, apiScopePropertyApi: ApiScopePropertyApiDto): Promise<ApiScopePropertyApiDto>;
-    getProperty(propertyId: number): Promise<ApiScopePropertyApiDto>;
-    deleteProperty(propertyId: number): Promise<void>;
+    getScopes(search: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiScopesApiDto>;
+    postScope(organizationSlug: string, projectSlug: string, apiScopeApi: ApiScopeApiDto): Promise<ApiScopeApiDto>;
+    putScope(organizationSlug: string, projectSlug: string, apiScopeApi: ApiScopeApiDto): Promise<void>;
+    canInsertApiScope(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
+    canInsertApiScopeProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
+    getScope(id: number, organizationSlug: string, projectSlug: string): Promise<ApiScopeApiDto>;
+    deleteScope(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
+    getScopeProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiScopePropertiesApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, apiScopePropertyApi: ApiScopePropertyApiDto): Promise<ApiScopePropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ApiScopePropertyApiDto>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 }
 export declare class ApiScopesClient extends WebApiClientBase implements IApiScopesClient {
     private http;
@@ -76,60 +76,73 @@ export declare class ApiScopesClient extends WebApiClientBase implements IApiSco
     constructor(baseUrl?: string, http?: {
         fetch(url: RequestInfo, init?: RequestInit): Promise<Response>;
     });
-    getScopes(search: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ApiScopesApiDto>;
+    getScopes(search: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiScopesApiDto>;
     protected processGetScopes(response: Response): Promise<ApiScopesApiDto>;
-    postScope(apiScopeApi: ApiScopeApiDto): Promise<ApiScopeApiDto>;
+    postScope(organizationSlug: string, projectSlug: string, apiScopeApi: ApiScopeApiDto): Promise<ApiScopeApiDto>;
     protected processPostScope(response: Response): Promise<ApiScopeApiDto>;
-    putScope(apiScopeApi: ApiScopeApiDto): Promise<void>;
+    putScope(organizationSlug: string, projectSlug: string, apiScopeApi: ApiScopeApiDto): Promise<void>;
     protected processPutScope(response: Response): Promise<void>;
-    canInsertApiScope(id: number | undefined, name: string | null | undefined): Promise<boolean>;
+    canInsertApiScope(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
     protected processCanInsertApiScope(response: Response): Promise<boolean>;
-    canInsertApiScopeProperty(id: number | undefined, key: string | null | undefined): Promise<boolean>;
+    canInsertApiScopeProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
     protected processCanInsertApiScopeProperty(response: Response): Promise<boolean>;
-    getScope(id: number): Promise<ApiScopeApiDto>;
+    getScope(id: number, organizationSlug: string, projectSlug: string): Promise<ApiScopeApiDto>;
     protected processGetScope(response: Response): Promise<ApiScopeApiDto>;
-    deleteScope(id: number): Promise<void>;
+    deleteScope(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDeleteScope(response: Response): Promise<void>;
-    getScopeProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiScopePropertiesApiDto>;
+    getScopeProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiScopePropertiesApiDto>;
     protected processGetScopeProperties(response: Response): Promise<ApiScopePropertiesApiDto>;
-    postProperty(id: number, apiScopePropertyApi: ApiScopePropertyApiDto): Promise<ApiScopePropertyApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, apiScopePropertyApi: ApiScopePropertyApiDto): Promise<ApiScopePropertyApiDto>;
     protected processPostProperty(response: Response): Promise<ApiScopePropertyApiDto>;
-    getProperty(propertyId: number): Promise<ApiScopePropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ApiScopePropertyApiDto>;
     protected processGetProperty(response: Response): Promise<ApiScopePropertyApiDto>;
-    deleteProperty(propertyId: number): Promise<void>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDeleteProperty(response: Response): Promise<void>;
 }
+export interface IBrandingClient {
+    get(): Promise<BrandingConfiguration>;
+}
+export declare class BrandingClient extends WebApiClientBase implements IBrandingClient {
+    private http;
+    private baseUrl;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined;
+    constructor(baseUrl?: string, http?: {
+        fetch(url: RequestInfo, init?: RequestInit): Promise<Response>;
+    });
+    get(): Promise<BrandingConfiguration>;
+    protected processGet(response: Response): Promise<BrandingConfiguration>;
+}
 export interface IClientsClient {
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ClientsApiDto>;
-    post(client: ClientApiDto): Promise<ClientApiDto>;
-    put(client: ClientApiDto): Promise<void>;
-    get2(id: number): Promise<ClientApiDto>;
-    delete(id: number): Promise<void>;
-    getAccessTokenTypes(): Promise<SelectItemDto[]>;
-    getTokenExpirations(): Promise<SelectItemDto[]>;
-    getTokenUsage(): Promise<SelectItemDto[]>;
-    getProtocolTypes(): Promise<SelectItemDto[]>;
-    getDPoPValidationModes(): Promise<SelectItemDto[]>;
-    getScopes(scope: string | null | undefined, limit: number | undefined, excludeIdentityResources: boolean | undefined, excludeApiScopes: boolean | undefined): Promise<string[]>;
-    getGrantTypes(grant: string | null | undefined, includeObsoleteGrants: boolean | undefined, limit: number | undefined): Promise<SelectItemDto[]>;
-    getHashTypes(): Promise<SelectItemDto[]>;
-    getSecretTypes(): Promise<SelectItemDto[]>;
-    getStandardClaims(claim: string | null | undefined, limit: number | undefined): Promise<string[]>;
-    getSigningAlgorithms(algorithm: string | null | undefined, limit: number | undefined): Promise<string[]>;
-    canInsertClient(id: number | undefined, clientId: string | null | undefined, isCloned: boolean | undefined): Promise<boolean>;
-    postClientClone(client: ClientCloneApiDto): Promise<ClientApiDto>;
-    getSecrets(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientSecretsApiDto>;
-    postSecret(id: number, clientSecretApi: ClientSecretApiDto): Promise<ClientSecretApiDto>;
-    getSecret(secretId: number): Promise<ClientSecretApiDto>;
-    deleteSecret(secretId: number): Promise<void>;
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientPropertiesApiDto>;
-    postProperty(id: number, clientPropertyApi: ClientPropertyApiDto): Promise<ClientPropertyApiDto>;
-    getProperty(propertyId: number): Promise<ClientPropertyApiDto>;
-    deleteProperty(propertyId: number): Promise<void>;
-    getClaims(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientClaimsApiDto>;
-    postClaim(id: number, clientClaimApiDto: ClientClaimApiDto): Promise<ClientClaimApiDto>;
-    getClaim(claimId: number): Promise<ClientClaimApiDto>;
-    deleteClaim(claimId: number): Promise<void>;
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientsApiDto>;
+    post(organizationSlug: string, projectSlug: string, client: ClientApiDto): Promise<ClientApiDto>;
+    put(organizationSlug: string, projectSlug: string, client: ClientApiDto): Promise<void>;
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<ClientApiDto>;
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
+    getAccessTokenTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
+    getTokenExpirations(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
+    getTokenUsage(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
+    getProtocolTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
+    getDPoPValidationModes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
+    getScopes(scope: string | null | undefined, limit: number | undefined, excludeIdentityResources: boolean | undefined, excludeApiScopes: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<string[]>;
+    getGrantTypes(grant: string | null | undefined, includeObsoleteGrants: boolean | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
+    getHashTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
+    getSecretTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
+    getStandardClaims(claim: string | null | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<string[]>;
+    getSigningAlgorithms(algorithm: string | null | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<string[]>;
+    canInsertClient(id: number | undefined, clientId: string | null | undefined, isCloned: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
+    postClientClone(organizationSlug: string, projectSlug: string, client: ClientCloneApiDto): Promise<ClientApiDto>;
+    getSecrets(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientSecretsApiDto>;
+    postSecret(id: number, organizationSlug: string, projectSlug: string, clientSecretApi: ClientSecretApiDto): Promise<ClientSecretApiDto>;
+    getSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<ClientSecretApiDto>;
+    deleteSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<void>;
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientPropertiesApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, clientPropertyApi: ClientPropertyApiDto): Promise<ClientPropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ClientPropertyApiDto>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
+    getClaims(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientClaimsApiDto>;
+    postClaim(id: number, organizationSlug: string, projectSlug: string, clientClaimApiDto: ClientClaimApiDto): Promise<ClientClaimApiDto>;
+    getClaim(claimId: number, organizationSlug: string, projectSlug: string): Promise<ClientClaimApiDto>;
+    deleteClaim(claimId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 }
 export declare class ClientsClient extends WebApiClientBase implements IClientsClient {
     private http;
@@ -138,70 +151,70 @@ export declare class ClientsClient extends WebApiClientBase implements IClientsC
     constructor(baseUrl?: string, http?: {
         fetch(url: RequestInfo, init?: RequestInit): Promise<Response>;
     });
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ClientsApiDto>;
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientsApiDto>;
     protected processGet(response: Response): Promise<ClientsApiDto>;
-    post(client: ClientApiDto): Promise<ClientApiDto>;
+    post(organizationSlug: string, projectSlug: string, client: ClientApiDto): Promise<ClientApiDto>;
     protected processPost(response: Response): Promise<ClientApiDto>;
-    put(client: ClientApiDto): Promise<void>;
+    put(organizationSlug: string, projectSlug: string, client: ClientApiDto): Promise<void>;
     protected processPut(response: Response): Promise<void>;
-    get2(id: number): Promise<ClientApiDto>;
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<ClientApiDto>;
     protected processGet2(response: Response): Promise<ClientApiDto>;
-    delete(id: number): Promise<void>;
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDelete(response: Response): Promise<void>;
-    getAccessTokenTypes(): Promise<SelectItemDto[]>;
+    getAccessTokenTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
     protected processGetAccessTokenTypes(response: Response): Promise<SelectItemDto[]>;
-    getTokenExpirations(): Promise<SelectItemDto[]>;
+    getTokenExpirations(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
     protected processGetTokenExpirations(response: Response): Promise<SelectItemDto[]>;
-    getTokenUsage(): Promise<SelectItemDto[]>;
+    getTokenUsage(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
     protected processGetTokenUsage(response: Response): Promise<SelectItemDto[]>;
-    getProtocolTypes(): Promise<SelectItemDto[]>;
+    getProtocolTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
     protected processGetProtocolTypes(response: Response): Promise<SelectItemDto[]>;
-    getDPoPValidationModes(): Promise<SelectItemDto[]>;
+    getDPoPValidationModes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
     protected processGetDPoPValidationModes(response: Response): Promise<SelectItemDto[]>;
-    getScopes(scope: string | null | undefined, limit: number | undefined, excludeIdentityResources: boolean | undefined, excludeApiScopes: boolean | undefined): Promise<string[]>;
+    getScopes(scope: string | null | undefined, limit: number | undefined, excludeIdentityResources: boolean | undefined, excludeApiScopes: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<string[]>;
     protected processGetScopes(response: Response): Promise<string[]>;
-    getGrantTypes(grant: string | null | undefined, includeObsoleteGrants: boolean | undefined, limit: number | undefined): Promise<SelectItemDto[]>;
+    getGrantTypes(grant: string | null | undefined, includeObsoleteGrants: boolean | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
     protected processGetGrantTypes(response: Response): Promise<SelectItemDto[]>;
-    getHashTypes(): Promise<SelectItemDto[]>;
+    getHashTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
     protected processGetHashTypes(response: Response): Promise<SelectItemDto[]>;
-    getSecretTypes(): Promise<SelectItemDto[]>;
+    getSecretTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
     protected processGetSecretTypes(response: Response): Promise<SelectItemDto[]>;
-    getStandardClaims(claim: string | null | undefined, limit: number | undefined): Promise<string[]>;
+    getStandardClaims(claim: string | null | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<string[]>;
     protected processGetStandardClaims(response: Response): Promise<string[]>;
-    getSigningAlgorithms(algorithm: string | null | undefined, limit: number | undefined): Promise<string[]>;
+    getSigningAlgorithms(algorithm: string | null | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<string[]>;
     protected processGetSigningAlgorithms(response: Response): Promise<string[]>;
-    canInsertClient(id: number | undefined, clientId: string | null | undefined, isCloned: boolean | undefined): Promise<boolean>;
+    canInsertClient(id: number | undefined, clientId: string | null | undefined, isCloned: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
     protected processCanInsertClient(response: Response): Promise<boolean>;
-    postClientClone(client: ClientCloneApiDto): Promise<ClientApiDto>;
+    postClientClone(organizationSlug: string, projectSlug: string, client: ClientCloneApiDto): Promise<ClientApiDto>;
     protected processPostClientClone(response: Response): Promise<ClientApiDto>;
-    getSecrets(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientSecretsApiDto>;
+    getSecrets(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientSecretsApiDto>;
     protected processGetSecrets(response: Response): Promise<ClientSecretsApiDto>;
-    postSecret(id: number, clientSecretApi: ClientSecretApiDto): Promise<ClientSecretApiDto>;
+    postSecret(id: number, organizationSlug: string, projectSlug: string, clientSecretApi: ClientSecretApiDto): Promise<ClientSecretApiDto>;
     protected processPostSecret(response: Response): Promise<ClientSecretApiDto>;
-    getSecret(secretId: number): Promise<ClientSecretApiDto>;
+    getSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<ClientSecretApiDto>;
     protected processGetSecret(response: Response): Promise<ClientSecretApiDto>;
-    deleteSecret(secretId: number): Promise<void>;
+    deleteSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDeleteSecret(response: Response): Promise<void>;
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientPropertiesApiDto>;
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientPropertiesApiDto>;
     protected processGetProperties(response: Response): Promise<ClientPropertiesApiDto>;
-    postProperty(id: number, clientPropertyApi: ClientPropertyApiDto): Promise<ClientPropertyApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, clientPropertyApi: ClientPropertyApiDto): Promise<ClientPropertyApiDto>;
     protected processPostProperty(response: Response): Promise<ClientPropertyApiDto>;
-    getProperty(propertyId: number): Promise<ClientPropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ClientPropertyApiDto>;
     protected processGetProperty(response: Response): Promise<ClientPropertyApiDto>;
-    deleteProperty(propertyId: number): Promise<void>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDeleteProperty(response: Response): Promise<void>;
-    getClaims(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientClaimsApiDto>;
+    getClaims(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientClaimsApiDto>;
     protected processGetClaims(response: Response): Promise<ClientClaimsApiDto>;
-    postClaim(id: number, clientClaimApiDto: ClientClaimApiDto): Promise<ClientClaimApiDto>;
+    postClaim(id: number, organizationSlug: string, projectSlug: string, clientClaimApiDto: ClientClaimApiDto): Promise<ClientClaimApiDto>;
     protected processPostClaim(response: Response): Promise<ClientClaimApiDto>;
-    getClaim(claimId: number): Promise<ClientClaimApiDto>;
+    getClaim(claimId: number, organizationSlug: string, projectSlug: string): Promise<ClientClaimApiDto>;
     protected processGetClaim(response: Response): Promise<ClientClaimApiDto>;
-    deleteClaim(claimId: number): Promise<void>;
+    deleteClaim(claimId: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDeleteClaim(response: Response): Promise<void>;
 }
 export interface IConfigurationIssuesClient {
-    get(searchTerm: string | null | undefined, resourceType: ConfigurationResourceType | null | undefined, issueType: ConfigurationIssueTypeView | null | undefined, pageIndex: number | undefined, pageSize: number | undefined, skipPagination: boolean | undefined): Promise<ConfigurationIssuesPagedDto>;
-    getSummary(): Promise<ConfigurationIssueSummaryDto>;
+    get(searchTerm: string | null | undefined, resourceType: ConfigurationResourceType | null | undefined, issueType: ConfigurationIssueTypeView | null | undefined, pageIndex: number | undefined, pageSize: number | undefined, skipPagination: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<ConfigurationIssuesPagedDto>;
+    getSummary(organizationSlug: string, projectSlug: string): Promise<ConfigurationIssueSummaryDto>;
 }
 export declare class ConfigurationIssuesClient extends WebApiClientBase implements IConfigurationIssuesClient {
     private http;
@@ -210,9 +223,9 @@ export declare class ConfigurationIssuesClient extends WebApiClientBase implemen
     constructor(baseUrl?: string, http?: {
         fetch(url: RequestInfo, init?: RequestInit): Promise<Response>;
     });
-    get(searchTerm: string | null | undefined, resourceType: ConfigurationResourceType | null | undefined, issueType: ConfigurationIssueTypeView | null | undefined, pageIndex: number | undefined, pageSize: number | undefined, skipPagination: boolean | undefined): Promise<ConfigurationIssuesPagedDto>;
+    get(searchTerm: string | null | undefined, resourceType: ConfigurationResourceType | null | undefined, issueType: ConfigurationIssueTypeView | null | undefined, pageIndex: number | undefined, pageSize: number | undefined, skipPagination: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<ConfigurationIssuesPagedDto>;
     protected processGet(response: Response): Promise<ConfigurationIssuesPagedDto>;
-    getSummary(): Promise<ConfigurationIssueSummaryDto>;
+    getSummary(organizationSlug: string, projectSlug: string): Promise<ConfigurationIssueSummaryDto>;
     protected processGetSummary(response: Response): Promise<ConfigurationIssueSummaryDto>;
 }
 export interface IConfigurationRulesClient {
@@ -250,8 +263,8 @@ export declare class ConfigurationRulesClient extends WebApiClientBase implement
     protected processGetMetadata(response: Response): Promise<ConfigurationRuleMetadataDto>;
 }
 export interface IDashboardClient {
-    getDashboardIdentityServer(auditLogsLastNumberOfDays: number | undefined): Promise<DashboardDto>;
-    getDashboardIdentity(): Promise<DashboardIdentityDto>;
+    getDashboardIdentityServer(auditLogsLastNumberOfDays: number | undefined, organizationSlug: string, projectSlug: string): Promise<DashboardDto>;
+    getDashboardIdentity(organizationSlug: string, projectSlug: string): Promise<DashboardIdentityDto>;
 }
 export declare class DashboardClient extends WebApiClientBase implements IDashboardClient {
     private http;
@@ -260,9 +273,9 @@ export declare class DashboardClient extends WebApiClientBase implements IDashbo
     constructor(baseUrl?: string, http?: {
         fetch(url: RequestInfo, init?: RequestInit): Promise<Response>;
     });
-    getDashboardIdentityServer(auditLogsLastNumberOfDays: number | undefined): Promise<DashboardDto>;
+    getDashboardIdentityServer(auditLogsLastNumberOfDays: number | undefined, organizationSlug: string, projectSlug: string): Promise<DashboardDto>;
     protected processGetDashboardIdentityServer(response: Response): Promise<DashboardDto>;
-    getDashboardIdentity(): Promise<DashboardIdentityDto>;
+    getDashboardIdentity(organizationSlug: string, projectSlug: string): Promise<DashboardIdentityDto>;
     protected processGetDashboardIdentity(response: Response): Promise<DashboardIdentityDto>;
 }
 export interface IIdentityProvidersClient {
@@ -294,17 +307,17 @@ export declare class IdentityProvidersClient extends WebApiClientBase implements
     protected processDelete(response: Response): Promise<void>;
 }
 export interface IIdentityResourcesClient {
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<IdentityResourcesApiDto>;
-    post(identityResourceApi: IdentityResourceApiDto): Promise<IdentityResourceApiDto>;
-    put(identityResourceApi: IdentityResourceApiDto): Promise<void>;
-    get2(id: number): Promise<IdentityResourceApiDto>;
-    delete(id: number): Promise<void>;
-    canInsertIdentityResource(id: number | undefined, name: string | null | undefined): Promise<boolean>;
-    canInsertIdentityResourceProperty(id: number | undefined, key: string | null | undefined): Promise<boolean>;
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<IdentityResourcePropertiesApiDto>;
-    postProperty(id: number, identityResourcePropertyApi: IdentityResourcePropertyApiDto): Promise<IdentityResourcePropertyApiDto>;
-    getProperty(propertyId: number): Promise<IdentityResourcePropertyApiDto>;
-    deleteProperty(propertyId: number): Promise<void>;
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<IdentityResourcesApiDto>;
+    post(organizationSlug: string, projectSlug: string, identityResourceApi: IdentityResourceApiDto): Promise<IdentityResourceApiDto>;
+    put(organizationSlug: string, projectSlug: string, identityResourceApi: IdentityResourceApiDto): Promise<void>;
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<IdentityResourceApiDto>;
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
+    canInsertIdentityResource(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
+    canInsertIdentityResourceProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<IdentityResourcePropertiesApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, identityResourcePropertyApi: IdentityResourcePropertyApiDto): Promise<IdentityResourcePropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<IdentityResourcePropertyApiDto>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 }
 export declare class IdentityResourcesClient extends WebApiClientBase implements IIdentityResourcesClient {
     private http;
@@ -313,27 +326,27 @@ export declare class IdentityResourcesClient extends WebApiClientBase implements
     constructor(baseUrl?: string, http?: {
         fetch(url: RequestInfo, init?: RequestInit): Promise<Response>;
     });
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<IdentityResourcesApiDto>;
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<IdentityResourcesApiDto>;
     protected processGet(response: Response): Promise<IdentityResourcesApiDto>;
-    post(identityResourceApi: IdentityResourceApiDto): Promise<IdentityResourceApiDto>;
+    post(organizationSlug: string, projectSlug: string, identityResourceApi: IdentityResourceApiDto): Promise<IdentityResourceApiDto>;
     protected processPost(response: Response): Promise<IdentityResourceApiDto>;
-    put(identityResourceApi: IdentityResourceApiDto): Promise<void>;
+    put(organizationSlug: string, projectSlug: string, identityResourceApi: IdentityResourceApiDto): Promise<void>;
     protected processPut(response: Response): Promise<void>;
-    get2(id: number): Promise<IdentityResourceApiDto>;
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<IdentityResourceApiDto>;
     protected processGet2(response: Response): Promise<IdentityResourceApiDto>;
-    delete(id: number): Promise<void>;
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDelete(response: Response): Promise<void>;
-    canInsertIdentityResource(id: number | undefined, name: string | null | undefined): Promise<boolean>;
+    canInsertIdentityResource(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
     protected processCanInsertIdentityResource(response: Response): Promise<boolean>;
-    canInsertIdentityResourceProperty(id: number | undefined, key: string | null | undefined): Promise<boolean>;
+    canInsertIdentityResourceProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
     protected processCanInsertIdentityResourceProperty(response: Response): Promise<boolean>;
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<IdentityResourcePropertiesApiDto>;
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<IdentityResourcePropertiesApiDto>;
     protected processGetProperties(response: Response): Promise<IdentityResourcePropertiesApiDto>;
-    postProperty(id: number, identityResourcePropertyApi: IdentityResourcePropertyApiDto): Promise<IdentityResourcePropertyApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, identityResourcePropertyApi: IdentityResourcePropertyApiDto): Promise<IdentityResourcePropertyApiDto>;
     protected processPostProperty(response: Response): Promise<IdentityResourcePropertyApiDto>;
-    getProperty(propertyId: number): Promise<IdentityResourcePropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<IdentityResourcePropertyApiDto>;
     protected processGetProperty(response: Response): Promise<IdentityResourcePropertyApiDto>;
-    deleteProperty(propertyId: number): Promise<void>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
     protected processDeleteProperty(response: Response): Promise<void>;
 }
 export interface IInfoClient {
@@ -384,6 +397,59 @@ export declare class LogsClient extends WebApiClientBase implements ILogsClient 
     auditLog(event: string | null | undefined, source: string | null | undefined, category: string | null | undefined, createdDate: string | null | undefined, subjectIdentifier: string | null | undefined, subjectName: string | null | undefined, pageSize: number | undefined, page: number | undefined): Promise<AuditLogsDto>;
     protected processAuditLog(response: Response): Promise<AuditLogsDto>;
 }
+export interface IMembersClient {
+    get(page: number | undefined, pageSize: number | undefined, organizationSlug: string): Promise<OrganizationMembersDto>;
+    put(organizationSlug: string, request: UpdateMemberRoleApiDto): Promise<FileResponse>;
+    delete(targetUserId: string, organizationSlug: string): Promise<FileResponse>;
+    createInvitation(organizationSlug: string, invitation: OrganizationInvitationDto): Promise<OrganizationInvitationCreatedDto>;
+    revokeInvitation(invitationId: string, organizationSlug: string): Promise<FileResponse>;
+}
+export declare class MembersClient extends WebApiClientBase implements IMembersClient {
+    private http;
+    private baseUrl;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined;
+    constructor(baseUrl?: string, http?: {
+        fetch(url: RequestInfo, init?: RequestInit): Promise<Response>;
+    });
+    get(page: number | undefined, pageSize: number | undefined, organizationSlug: string): Promise<OrganizationMembersDto>;
+    protected processGet(response: Response): Promise<OrganizationMembersDto>;
+    put(organizationSlug: string, request: UpdateMemberRoleApiDto): Promise<FileResponse>;
+    protected processPut(response: Response): Promise<FileResponse>;
+    delete(targetUserId: string, organizationSlug: string): Promise<FileResponse>;
+    protected processDelete(response: Response): Promise<FileResponse>;
+    createInvitation(organizationSlug: string, invitation: OrganizationInvitationDto): Promise<OrganizationInvitationCreatedDto>;
+    protected processCreateInvitation(response: Response): Promise<OrganizationInvitationCreatedDto>;
+    revokeInvitation(invitationId: string, organizationSlug: string): Promise<FileResponse>;
+    protected processRevokeInvitation(response: Response): Promise<FileResponse>;
+}
+export interface IOrganizationsClient {
+    get(search: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<OrganizationsDto>;
+    post(organization: OrganizationDto): Promise<OrganizationDto>;
+    put(organization: OrganizationDto): Promise<FileResponse>;
+    get2(organizationSlug: string): Promise<OrganizationDto>;
+    delete(id: string): Promise<FileResponse>;
+    acceptInvitation(request: AcceptInvitationApiDto): Promise<OrganizationDto>;
+}
+export declare class OrganizationsClient extends WebApiClientBase implements IOrganizationsClient {
+    private http;
+    private baseUrl;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined;
+    constructor(baseUrl?: string, http?: {
+        fetch(url: RequestInfo, init?: RequestInit): Promise<Response>;
+    });
+    get(search: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<OrganizationsDto>;
+    protected processGet(response: Response): Promise<OrganizationsDto>;
+    post(organization: OrganizationDto): Promise<OrganizationDto>;
+    protected processPost(response: Response): Promise<OrganizationDto>;
+    put(organization: OrganizationDto): Promise<FileResponse>;
+    protected processPut(response: Response): Promise<FileResponse>;
+    get2(organizationSlug: string): Promise<OrganizationDto>;
+    protected processGet2(response: Response): Promise<OrganizationDto>;
+    delete(id: string): Promise<FileResponse>;
+    protected processDelete(response: Response): Promise<FileResponse>;
+    acceptInvitation(request: AcceptInvitationApiDto): Promise<OrganizationDto>;
+    protected processAcceptInvitation(response: Response): Promise<OrganizationDto>;
+}
 export interface IPersistedGrantsClient {
     get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<PersistedGrantSubjectsApiDto>;
     get2(id: string): Promise<PersistedGrantApiDto>;
@@ -408,6 +474,31 @@ export declare class PersistedGrantsClient extends WebApiClientBase implements I
     protected processGetBySubject(response: Response): Promise<PersistedGrantsApiDto>;
     deleteBySubject(subjectId: string): Promise<void>;
     protected processDeleteBySubject(response: Response): Promise<void>;
+}
+export interface IProjectsClient {
+    get(search: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string): Promise<ProjectsDto>;
+    post(organizationSlug: string, project: ProjectDto): Promise<ProjectDto>;
+    put(organizationSlug: string, project: ProjectDto): Promise<FileResponse>;
+    get2(projectSlug: string, organizationSlug: string): Promise<ProjectDto>;
+    delete(id: string, organizationSlug: string): Promise<FileResponse>;
+}
+export declare class ProjectsClient extends WebApiClientBase implements IProjectsClient {
+    private http;
+    private baseUrl;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined;
+    constructor(baseUrl?: string, http?: {
+        fetch(url: RequestInfo, init?: RequestInit): Promise<Response>;
+    });
+    get(search: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string): Promise<ProjectsDto>;
+    protected processGet(response: Response): Promise<ProjectsDto>;
+    post(organizationSlug: string, project: ProjectDto): Promise<ProjectDto>;
+    protected processPost(response: Response): Promise<ProjectDto>;
+    put(organizationSlug: string, project: ProjectDto): Promise<FileResponse>;
+    protected processPut(response: Response): Promise<FileResponse>;
+    get2(projectSlug: string, organizationSlug: string): Promise<ProjectDto>;
+    protected processGet2(response: Response): Promise<ProjectDto>;
+    delete(id: string, organizationSlug: string): Promise<FileResponse>;
+    protected processDelete(response: Response): Promise<FileResponse>;
 }
 export interface IRolesClient {
     get(id: string): Promise<IdentityRoleDto>;
@@ -708,6 +799,38 @@ export interface IApiScopePropertiesApiDto {
     apiScopeProperties: ApiScopePropertyApiDto[] | undefined;
     totalCount: number;
     pageSize: number;
+}
+export declare class BrandingConfiguration implements IBrandingConfiguration {
+    productName: string | undefined;
+    shortName: string | undefined;
+    companyName: string | undefined;
+    logoUrl: string | undefined;
+    logoDarkUrl: string | undefined;
+    faviconUrl: string | undefined;
+    primaryColor: string | undefined;
+    supportEmail: string | undefined;
+    docsUrl: string | undefined;
+    termsUrl: string | undefined;
+    privacyUrl: string | undefined;
+    showPoweredBy: boolean;
+    constructor(data?: IBrandingConfiguration);
+    init(_data?: any): void;
+    static fromJS(data: any): BrandingConfiguration;
+    toJSON(data?: any): any;
+}
+export interface IBrandingConfiguration {
+    productName: string | undefined;
+    shortName: string | undefined;
+    companyName: string | undefined;
+    logoUrl: string | undefined;
+    logoDarkUrl: string | undefined;
+    faviconUrl: string | undefined;
+    primaryColor: string | undefined;
+    supportEmail: string | undefined;
+    docsUrl: string | undefined;
+    termsUrl: string | undefined;
+    privacyUrl: string | undefined;
+    showPoweredBy: boolean;
 }
 export declare class ClientsApiDto implements IClientsApiDto {
     clients: ClientApiDto[] | undefined;
@@ -1409,6 +1532,151 @@ export interface IAuditLogDto {
     data: string | undefined;
     created: Date;
 }
+export declare class OrganizationMembersDto implements IOrganizationMembersDto {
+    members: OrganizationMemberDto[] | undefined;
+    totalCount: number;
+    pageSize: number;
+    constructor(data?: IOrganizationMembersDto);
+    init(_data?: any): void;
+    static fromJS(data: any): OrganizationMembersDto;
+    toJSON(data?: any): any;
+}
+export interface IOrganizationMembersDto {
+    members: OrganizationMemberDto[] | undefined;
+    totalCount: number;
+    pageSize: number;
+}
+export declare class OrganizationMemberDto implements IOrganizationMemberDto {
+    organizationId: string;
+    userId: string;
+    userName: string | undefined;
+    email: string | undefined;
+    role: OrganizationRole;
+    createdAt: Date;
+    constructor(data?: IOrganizationMemberDto);
+    init(_data?: any): void;
+    static fromJS(data: any): OrganizationMemberDto;
+    toJSON(data?: any): any;
+}
+export interface IOrganizationMemberDto {
+    organizationId: string;
+    userId: string;
+    userName: string | undefined;
+    email: string | undefined;
+    role: OrganizationRole;
+    createdAt: Date;
+}
+export declare enum OrganizationRole {
+    Member = "Member",
+    Admin = "Admin",
+    Owner = "Owner"
+}
+export declare class UpdateMemberRoleApiDto implements IUpdateMemberRoleApiDto {
+    userId: string;
+    role: OrganizationRole;
+    constructor(data?: IUpdateMemberRoleApiDto);
+    init(_data?: any): void;
+    static fromJS(data: any): UpdateMemberRoleApiDto;
+    toJSON(data?: any): any;
+}
+export interface IUpdateMemberRoleApiDto {
+    userId: string;
+    role: OrganizationRole;
+}
+export declare class OrganizationInvitationCreatedDto implements IOrganizationInvitationCreatedDto {
+    invitation: OrganizationInvitationDto | undefined;
+    token: string | undefined;
+    constructor(data?: IOrganizationInvitationCreatedDto);
+    init(_data?: any): void;
+    static fromJS(data: any): OrganizationInvitationCreatedDto;
+    toJSON(data?: any): any;
+}
+export interface IOrganizationInvitationCreatedDto {
+    invitation: OrganizationInvitationDto | undefined;
+    token: string | undefined;
+}
+export declare class OrganizationInvitationDto implements IOrganizationInvitationDto {
+    id: string;
+    organizationId: string;
+    email: string;
+    role: OrganizationRole;
+    status: InvitationStatus;
+    expiresAt: Date;
+    createdAt: Date;
+    acceptedAt: Date | undefined;
+    constructor(data?: IOrganizationInvitationDto);
+    init(_data?: any): void;
+    static fromJS(data: any): OrganizationInvitationDto;
+    toJSON(data?: any): any;
+}
+export interface IOrganizationInvitationDto {
+    id: string;
+    organizationId: string;
+    email: string;
+    role: OrganizationRole;
+    status: InvitationStatus;
+    expiresAt: Date;
+    createdAt: Date;
+    acceptedAt: Date | undefined;
+}
+export declare enum InvitationStatus {
+    Pending = "Pending",
+    Accepted = "Accepted",
+    Revoked = "Revoked",
+    Expired = "Expired"
+}
+export declare class OrganizationsDto implements IOrganizationsDto {
+    organizations: OrganizationDto[] | undefined;
+    totalCount: number;
+    pageSize: number;
+    constructor(data?: IOrganizationsDto);
+    init(_data?: any): void;
+    static fromJS(data: any): OrganizationsDto;
+    toJSON(data?: any): any;
+}
+export interface IOrganizationsDto {
+    organizations: OrganizationDto[] | undefined;
+    totalCount: number;
+    pageSize: number;
+}
+export declare class OrganizationDto implements IOrganizationDto {
+    id: string;
+    slug: string | undefined;
+    name: string;
+    description: string | undefined;
+    isActive: boolean;
+    createdAt: Date;
+    updatedAt: Date | undefined;
+    currentUserRole: OrganizationRole | undefined;
+    projectCount: number;
+    memberCount: number;
+    constructor(data?: IOrganizationDto);
+    init(_data?: any): void;
+    static fromJS(data: any): OrganizationDto;
+    toJSON(data?: any): any;
+}
+export interface IOrganizationDto {
+    id: string;
+    slug: string | undefined;
+    name: string;
+    description: string | undefined;
+    isActive: boolean;
+    createdAt: Date;
+    updatedAt: Date | undefined;
+    currentUserRole: OrganizationRole | undefined;
+    projectCount: number;
+    memberCount: number;
+}
+export declare class AcceptInvitationApiDto implements IAcceptInvitationApiDto {
+    token: string;
+    constructor(data?: IAcceptInvitationApiDto);
+    init(_data?: any): void;
+    static fromJS(data: any): AcceptInvitationApiDto;
+    toJSON(data?: any): any;
+}
+export interface IAcceptInvitationApiDto {
+    token: string;
+}
 export declare class PersistedGrantSubjectsApiDto implements IPersistedGrantSubjectsApiDto {
     totalCount: number;
     pageSize: number;
@@ -1500,6 +1768,50 @@ export interface IPersistedGrantsApiDto {
     totalCount: number;
     pageSize: number;
     persistedGrants: PersistedGrantApiDto[] | undefined;
+}
+export declare class ProjectsDto implements IProjectsDto {
+    projects: ProjectDto[] | undefined;
+    totalCount: number;
+    pageSize: number;
+    constructor(data?: IProjectsDto);
+    init(_data?: any): void;
+    static fromJS(data: any): ProjectsDto;
+    toJSON(data?: any): any;
+}
+export interface IProjectsDto {
+    projects: ProjectDto[] | undefined;
+    totalCount: number;
+    pageSize: number;
+}
+export declare class ProjectDto implements IProjectDto {
+    id: string;
+    organizationId: string;
+    organizationSlug: string | undefined;
+    slug: string | undefined;
+    name: string;
+    description: string | undefined;
+    environment: string | undefined;
+    isActive: boolean;
+    createdAt: Date;
+    updatedAt: Date | undefined;
+    applicationCount: number;
+    constructor(data?: IProjectDto);
+    init(_data?: any): void;
+    static fromJS(data: any): ProjectDto;
+    toJSON(data?: any): any;
+}
+export interface IProjectDto {
+    id: string;
+    organizationId: string;
+    organizationSlug: string | undefined;
+    slug: string | undefined;
+    name: string;
+    description: string | undefined;
+    environment: string | undefined;
+    isActive: boolean;
+    createdAt: Date;
+    updatedAt: Date | undefined;
+    applicationCount: number;
 }
 export declare class BaseRoleDtoOfString implements IBaseRoleDtoOfString {
     id: string | undefined;

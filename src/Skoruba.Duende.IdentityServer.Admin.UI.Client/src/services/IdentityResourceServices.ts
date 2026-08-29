@@ -1,3 +1,4 @@
+import { currentOrganizationSlug, currentProjectSlug } from "@/routing/TenantLocation";
 import ApiHelper from "@/helpers/ApiHelper";
 import { client } from "@skoruba/duende.identityserver.admin.api.client";
 import {
@@ -17,7 +18,7 @@ export const getIdentityResources = async (
   pageSize: number
 ): Promise<IdentityResourcesData> => {
   const api = new client.IdentityResourcesClient(ApiHelper.getApiBaseUrl());
-  const response = await api.get(searchTerm, pageIndex + 1, pageSize);
+  const response = await api.get(searchTerm, pageIndex + 1, pageSize, currentOrganizationSlug(), currentProjectSlug());
 
   const items: IdentityResourceData[] =
     response.identityResources?.map((x) => ({
@@ -32,7 +33,7 @@ export const getIdentityResource = async (
   id: number
 ): Promise<IdentityResourceFormData> => {
   const api = new client.IdentityResourcesClient(ApiHelper.getApiBaseUrl());
-  const dto = await api.get2(id);
+  const dto = await api.get2(id, currentOrganizationSlug(), currentProjectSlug());
   return mapIdentityResourceToFormData(dto);
 };
 
@@ -41,7 +42,7 @@ export const createIdentityResource = async (
 ): Promise<void> => {
   const api = new client.IdentityResourcesClient(ApiHelper.getApiBaseUrl());
   const dto = mapFormDataToIdentityResource(0, resource);
-  await api.post(new client.IdentityResourceApiDto({ ...dto, id: 0 }));
+  await api.post(currentOrganizationSlug(), currentProjectSlug(), new client.IdentityResourceApiDto({ ...dto, id: 0 }));
 };
 
 export const updateIdentityResource = async (
@@ -50,12 +51,12 @@ export const updateIdentityResource = async (
 ): Promise<void> => {
   const api = new client.IdentityResourcesClient(ApiHelper.getApiBaseUrl());
   const dto = mapFormDataToIdentityResource(id, resource);
-  await api.put(new client.IdentityResourceApiDto(dto));
+  await api.put(currentOrganizationSlug(), currentProjectSlug(), new client.IdentityResourceApiDto(dto));
 };
 
 export const deleteIdentityResource = async (id: number): Promise<void> => {
   const api = new client.IdentityResourcesClient(ApiHelper.getApiBaseUrl());
-  await api.delete(id);
+  await api.delete(id, currentOrganizationSlug(), currentProjectSlug());
 };
 
 export const getIdentityResourceProperties = async (
@@ -64,7 +65,7 @@ export const getIdentityResourceProperties = async (
   pageSize: number
 ): Promise<PropertiesData> => {
   const api = new client.IdentityResourcesClient(ApiHelper.getApiBaseUrl());
-  const result = await api.getProperties(id, pageIndex + 1, pageSize);
+  const result = await api.getProperties(id, pageIndex + 1, pageSize, currentOrganizationSlug(), currentProjectSlug());
 
   const items: PropertyData[] =
     result.identityResourceProperties?.map((p) => ({
@@ -84,19 +85,16 @@ export const addIdentityResourceProperty = async (
   data: { key: string; value: string }
 ): Promise<void> => {
   const api = new client.IdentityResourcesClient(ApiHelper.getApiBaseUrl());
-  await api.postProperty(
-    id,
-    new client.IdentityResourcePropertyApiDto({
+  await api.postProperty(id, currentOrganizationSlug(), currentProjectSlug(), new client.IdentityResourcePropertyApiDto({
       id: 0,
       key: data.key,
       value: data.value,
-    })
-  );
+    }));
 };
 
 export const deleteIdentityResourceProperty = async (
   propertyId: number
 ): Promise<void> => {
   const api = new client.IdentityResourcesClient(ApiHelper.getApiBaseUrl());
-  await api.deleteProperty(propertyId);
+  await api.deleteProperty(propertyId, currentOrganizationSlug(), currentProjectSlug());
 };

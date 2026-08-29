@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { isProblemDetails, isSwaggerError } from "@/lib/type-guards";
 import i18next from "@/i18n/config";
-import { router } from "@/routing/Router";
+import { navigateFromOutsideReact } from "@/routing/ActiveRouter";
 import { AccessDeniedUrl, UnauthorizedUrl } from "@/routing/Urls";
 
 const ERROR_MESSAGES = {
@@ -147,11 +147,11 @@ function handleGlobalError(
   const description = getErrorMessage(error);
   const status = getStatusCode(error);
   if (status === 401) {
-    router.navigate(UnauthorizedUrl);
+    navigateFromOutsideReact(UnauthorizedUrl);
     return;
   }
   if (status === 403) {
-    router.navigate(AccessDeniedUrl);
+    navigateFromOutsideReact(AccessDeniedUrl);
     return;
   }
   const variant =

@@ -45,6 +45,9 @@ using Skoruba.Duende.IdentityServer.Admin.UI.Api.ExceptionHandling;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers.Localization;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.Mappers;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.Resources;
+using Skoruba.Duende.IdentityServer.Admin.UI.Api.Tenancy;
+using Skoruba.Duende.IdentityServer.Admin.EntityFramework.Admin.Storage.Tenancy;
+using Skoruba.Duende.IdentityServer.Shared.Configuration.Configuration.Branding;
 using Skoruba.Duende.IdentityServer.Shared.Configuration.Helpers;
 using Skoruba.Duende.IdentityServer.Shared.Configuration.Constants;
 
@@ -135,7 +138,16 @@ namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers
 
             services.TryAddTransient(typeof(IGenericControllerLocalizer<>), typeof(GenericControllerLocalizer<>));
 
-            services.AddControllersWithViews(o => { o.Conventions.Add(new GenericControllerRouteConvention()); })
+            services.AddControllersWithViews(o =>
+                {
+                    o.Conventions.Add(new GenericControllerRouteConvention());
+                    o.Conventions.Add(new TenantRouteConvention());
+
+                    // Registered globally rather than per controller: the filter is
+                    // what enforces membership, and a scoped controller that someone
+                    // forgot to decorate would otherwise be reachable unguarded.
+                    o.Filters.Add<TenantResolutionFilter>();
+                })
                 .AddJsonOptions(options =>
                 {
                     options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
@@ -173,7 +185,7 @@ namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers
             where TLogDbContext : DbContext, IAdminLogDbContext
             where TAuditLoggingDbContext : DbContext, IAuditLoggingDbContext<TAuditLog>
             where TDataProtectionDbContext : DbContext, IDataProtectionKeyContext
-            where TAdminConfigurationDbContext : DbContext, IAdminConfigurationStoreDbContext
+            where TAdminConfigurationDbContext : DbContext, IAdminConfigurationStoreDbContext, IAdminTenancyDbContext
             where TAuditLog : AuditLog
         {
             var databaseProvider = configuration.GetSection(nameof(DatabaseProviderConfiguration)).Get<DatabaseProviderConfiguration>();
@@ -281,6 +293,17 @@ namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers
                                  (c.Type == $"client_{JwtClaimTypes.Role}" && c.Value == adminApiConfiguration.AdministrationRole))
                             ) && context.User.HasClaim(c => c.Type == JwtClaimTypes.Scope && c.Value == adminApiConfiguration.OidcApiName)
                         ));
+
+                // Tenant users are ordinary authenticated callers. Authorization for
+                // them is per-organization membership, resolved from the route, so the
+                // policy only establishes that the caller is signed in and is talking
+                // to this API rather than reusing a token minted for something else.
+                options.AddPolicy(AuthorizationConsts.TenantPolicy,
+                    policy =>
+                        policy.RequireAuthenticatedUser()
+                            .RequireAssertion(context =>
+                                string.IsNullOrEmpty(adminApiConfiguration.OidcApiName)
+                                || context.User.HasClaim(c => c.Type == JwtClaimTypes.Scope && c.Value == adminApiConfiguration.OidcApiName)));
             });
         }
 
@@ -446,7 +469,7 @@ namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers
             where TIdentityServerDataProtectionDbContext : DbContext, IDataProtectionKeyContext
             where TIdentityServerConfigurationDbContext : DbContext, IAdminConfigurationDbContext
             where TAdminLogDbContext : DbContext, IAdminLogDbContext
-            where TAdminConfigurationDbContext : DbContext, IAdminConfigurationStoreDbContext
+            where TAdminConfigurationDbContext : DbContext, IAdminConfigurationStoreDbContext, IAdminTenancyDbContext
             where TAdminAuditLogDbContext : IAuditLoggingDbContext<AuditLog>, IAuditLoggingDbContext<TAuditLog>
             where TAuditLog : AuditLog, new()
         {
@@ -476,7 +499,30 @@ namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers
                 TUsersDto, TRolesDto, TUserRolesDto, TUserClaimsDto,
                 TUserProviderDto, TUserProvidersDto, TUserChangePasswordDto, TRoleClaimsDto, TUserClaimDto, TRoleClaimDto>();
 
+            services.AddTenancyServices<TUser, TKey>(configuration);
+
             services.AddAuditEventLogging<TAdminAuditLogDbContext, TAuditLog>(configuration);
+        }
+
+        /// <summary>
+        /// Registers the request-scoped tenant context, the resolution filter and the
+        /// identity lookup that membership screens use.
+        /// </summary>
+        public static void AddTenancyServices<TUser, TKey>(this IServiceCollection services, IConfiguration configuration)
+            where TUser : IdentityUser<TKey>
+            where TKey : IEquatable<TKey>
+        {
+            // One instance per request, shared by the resolution filter that populates
+            // it and by the DbContexts whose query filters read it.
+            services.AddScoped<TenantContext>();
+            services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
+
+            services.AddScoped<TenantResolutionFilter>();
+
+            services.AddScoped<ITenantUserLookup, TenantUserLookup<TUser, TKey>>();
+
+            services.AddSingleton(configuration.GetSection(BrandingConfiguration.SectionName)
+                .Get<BrandingConfiguration>() ?? new BrandingConfiguration());
         }
 
         public static string GetInformationalVersion(this Type typeInAssembly)

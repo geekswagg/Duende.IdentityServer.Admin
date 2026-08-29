@@ -90,8 +90,18 @@ import {
 import ProtectedRoute from "./ProtectedRoute";
 import { useAuth } from "@/contexts/AuthContext";
 import MinimalLayout from "@/components/Layout/MinimalLayout";
+import { TenantProvider } from "@/contexts/TenantContext";
+import { getProjectBasename, getTenantFromLocation } from "./TenantLocation";
 
-const baseHref = getBaseHref();
+const tenant = getTenantFromLocation();
+
+// When the address bar names a project, the whole project area is mounted under
+// that prefix. Every route and every navigate() call below then keeps its plain
+// path while the URL still carries the tenant.
+const basename =
+  tenant.organizationSlug && tenant.projectSlug
+    ? getProjectBasename(tenant.organizationSlug, tenant.projectSlug)
+    : getBaseHref();
 
 const RouteGuard = ({ children }: { children: JSX.Element }) => {
   const { isAuthenticated, login } = useAuth();
@@ -103,14 +113,17 @@ const RouteGuard = ({ children }: { children: JSX.Element }) => {
   );
 };
 
-export const router = createBrowserRouter(
+export const createProjectRouter = () =>
+  createBrowserRouter(
   [
     {
       path: "/",
       element: (
-        <Layout>
-          <Outlet />
-        </Layout>
+        <TenantProvider>
+          <Layout>
+            <Outlet />
+          </Layout>
+        </TenantProvider>
       ),
       children: [
         {
@@ -349,7 +362,7 @@ export const router = createBrowserRouter(
       ),
     },
   ],
-  {
-    basename: baseHref,
-  },
-);
+    {
+      basename,
+    },
+  );

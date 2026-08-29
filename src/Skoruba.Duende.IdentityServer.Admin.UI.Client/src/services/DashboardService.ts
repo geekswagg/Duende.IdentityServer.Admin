@@ -1,3 +1,4 @@
+import { currentOrganizationSlug, currentProjectSlug } from "@/routing/TenantLocation";
 import { useMemo } from "react";
 import ApiHelper from "@/helpers/ApiHelper";
 import { DashboardIdentityServerResult } from "@/models/Dashboard/DashboardModels";
@@ -39,7 +40,7 @@ export const useConfigurationIssues = () =>
       );
 
       // Use new API with filter parameters - skip pagination to get all results
-      const result = await configClient.get(null, null, null, 0, 50, true);
+      const result = await configClient.get(null, null, null, 0, 50, true, currentOrganizationSlug(), currentProjectSlug());
       return result.issues || [];
     },
     ...queryWithoutCache,
@@ -52,7 +53,7 @@ export const useConfigurationIssuesSummary = () =>
       const configClient = new client.ConfigurationIssuesClient(
         ApiHelper.getApiBaseUrl(),
       );
-      return await configClient.getSummary();
+      return await configClient.getSummary(currentOrganizationSlug(), currentProjectSlug());
     },
     ...queryWithoutCache,
   });
@@ -90,9 +91,7 @@ export const getDashboardIdentityServerData = async (
 ): Promise<DashboardIdentityServerResult> => {
   const dashboardClient = new client.DashboardClient(ApiHelper.getApiBaseUrl());
 
-  const dashboard = await dashboardClient.getDashboardIdentityServer(
-    auditLogsLastNumberOfDays,
-  );
+  const dashboard = await dashboardClient.getDashboardIdentityServer(auditLogsLastNumberOfDays, currentOrganizationSlug(), currentProjectSlug());
 
   const identityServerData = {
     clientsTotal: dashboard.clientsTotal,

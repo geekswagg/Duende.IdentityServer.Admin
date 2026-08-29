@@ -7,6 +7,7 @@ import AuthHelper from "@/helpers/AuthHelper";
 import { useCsrfToken } from "../hooks/useCsrfToken";
 import { Button } from "../ui/button";
 import { Loader2, LogOut, UserCircle2 } from "lucide-react";
+import { TenantSwitcher } from "@/components/TenantSwitcher/TenantSwitcher";
 
 export function SiteHeader() {
   const { user, isAuthenticated } = useAuth();
@@ -46,7 +47,10 @@ export function SiteHeader() {
   return (
     <header className="bg-background sticky top-0 z-40 w-full border-b">
       <div className="container flex h-16 items-center justify-between gap-3">
-        <MainNav />
+        <div className="flex min-w-0 items-center gap-2">
+          <MainNav />
+          <TenantSwitcher />
+        </div>
         <nav className="flex items-center gap-2">
           <div className="hidden sm:flex items-center text-sm text-muted-foreground">
             <UserCircle2 className="me-1 h-5 w-5" />

@@ -1,3 +1,4 @@
+import { currentOrganizationSlug, currentProjectSlug } from "@/routing/TenantLocation";
 import ApiHelper from "@/helpers/ApiHelper";
 import {
   ClientData,
@@ -22,7 +23,7 @@ export const getClients = async (
 ): Promise<ClientsData> => {
   const clientsClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
 
-  const clients = await clientsClient.get(searchTerms, pageIndex + 1, pageSize);
+  const clients = await clientsClient.get(searchTerms, pageIndex + 1, pageSize, currentOrganizationSlug(), currentProjectSlug());
 
   const items =
     clients.clients?.map(
@@ -47,11 +48,7 @@ export const getClientSecrets = async (
 ): Promise<ClientSecretsData> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
 
-  const secrets = await clientClient.getSecrets(
-    clientId,
-    pageIndex + 1,
-    pageSize,
-  );
+  const secrets = await clientClient.getSecrets(clientId, pageIndex + 1, pageSize, currentOrganizationSlug(), currentProjectSlug());
 
   const secretsData: ClientSecretData[] =
     secrets.clientSecrets?.map((secret) => ({
@@ -68,7 +65,7 @@ export const getClientSecrets = async (
 export const deleteClientSecret = async (secretId: number) => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
 
-  await clientClient.deleteSecret(secretId);
+  await clientClient.deleteSecret(secretId, currentOrganizationSlug(), currentProjectSlug());
 };
 
 export const getClientScopes = async (
@@ -77,12 +74,7 @@ export const getClientScopes = async (
 ): Promise<ClientScope[]> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
 
-  const scopes = await clientClient.getScopes(
-    undefined,
-    undefined,
-    excludeIdentityResources,
-    excludeApiScopes,
-  );
+  const scopes = await clientClient.getScopes(undefined, undefined, excludeIdentityResources, excludeApiScopes, currentOrganizationSlug(), currentProjectSlug());
 
   const items = scopes.map((scope) => ({ id: scope, label: scope }));
 
@@ -92,7 +84,7 @@ export const getClientScopes = async (
 export const getGrantTypes = async (): Promise<GrantType[]> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
 
-  const grantTypes = await clientClient.getGrantTypes(null, false, undefined);
+  const grantTypes = await clientClient.getGrantTypes(null, false, undefined, currentOrganizationSlug(), currentProjectSlug());
 
   const items = grantTypes.map((type) => ({ id: type.id!, label: type.text! }));
 
@@ -101,7 +93,7 @@ export const getGrantTypes = async (): Promise<GrantType[]> => {
 
 export const getSigningAlgorithms = async (): Promise<SelectItem[]> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
-  const algorithms = await clientClient.getSigningAlgorithms(null, undefined);
+  const algorithms = await clientClient.getSigningAlgorithms(null, undefined, currentOrganizationSlug(), currentProjectSlug());
   return algorithms.map((x) => ({ value: x, label: x }));
 };
 
@@ -124,13 +116,13 @@ export const getClient = async (
 ): Promise<client.ClientApiDto> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
 
-  return await clientClient.get2(clientId);
+  return await clientClient.get2(clientId, currentOrganizationSlug(), currentProjectSlug());
 };
 
 export const getStandardClaims = async (): Promise<string[]> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
 
-  return await clientClient.getStandardClaims(undefined, INT_MAX);
+  return await clientClient.getStandardClaims(undefined, INT_MAX, currentOrganizationSlug(), currentProjectSlug());
 };
 
 export const updateClient = async (
@@ -138,7 +130,7 @@ export const updateClient = async (
 ): Promise<void> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
 
-  await clientClient.put(new client.ClientApiDto(clientToUpdate));
+  await clientClient.put(currentOrganizationSlug(), currentProjectSlug(), new client.ClientApiDto(clientToUpdate));
 };
 
 export const cloneClient = async (
@@ -146,43 +138,41 @@ export const cloneClient = async (
 ): Promise<void> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
 
-  await clientClient.postClientClone(
-    new client.ClientCloneApiDto(clientToClone),
-  );
+  await clientClient.postClientClone(currentOrganizationSlug(), currentProjectSlug(), new client.ClientCloneApiDto(clientToClone));
 };
 
 const fetchAccessTokenTypes = async (): Promise<SelectItem[]> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
 
-  const data = await clientClient.getAccessTokenTypes();
+  const data = await clientClient.getAccessTokenTypes(currentOrganizationSlug(), currentProjectSlug());
 
   return data.map((x) => ({ value: x.id!, label: x.text! }));
 };
 
 const fetchRefreshTokenUsages = async (): Promise<SelectItem[]> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
-  const data = await clientClient.getTokenUsage();
+  const data = await clientClient.getTokenUsage(currentOrganizationSlug(), currentProjectSlug());
 
   return data.map((x) => ({ value: x.id!, label: x.text! }));
 };
 
 const fetchRefreshTokenExpirations = async (): Promise<SelectItem[]> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
-  const data = await clientClient.getTokenExpirations();
+  const data = await clientClient.getTokenExpirations(currentOrganizationSlug(), currentProjectSlug());
 
   return data.map((x) => ({ value: x.id!, label: x.text! }));
 };
 
 const fetchDPoPValidationModes = async (): Promise<SelectItem[]> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
-  const data = await clientClient.getDPoPValidationModes();
+  const data = await clientClient.getDPoPValidationModes(currentOrganizationSlug(), currentProjectSlug());
 
   return data.map((x) => ({ value: x.id!, label: x.text! }));
 };
 
 const fetchSecretTypes = async (): Promise<SelectItem[]> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
-  const data = await clientClient.getSecretTypes();
+  const data = await clientClient.getSecretTypes(currentOrganizationSlug(), currentProjectSlug());
 
   return data.map((x) => ({ value: x.id!, label: x.text! }));
 };
@@ -255,7 +245,7 @@ export const createClient = async (
   clientToAdd: client.IClientApiDto,
 ): Promise<client.ClientApiDto> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
-  return await clientClient.post(new client.ClientApiDto(clientToAdd));
+  return await clientClient.post(currentOrganizationSlug(), currentProjectSlug(), new client.ClientApiDto(clientToAdd));
 };
 
 export const addClientSecret = async (
@@ -278,10 +268,7 @@ export const createClientSecret = async (
   clientSecret: client.IClientSecretApiDto,
 ): Promise<void> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
-  await clientClient.postSecret(
-    clientId,
-    new client.ClientSecretApiDto(clientSecret),
-  );
+  await clientClient.postSecret(clientId, currentOrganizationSlug(), currentProjectSlug(), new client.ClientSecretApiDto(clientSecret));
 };
 
 type CreateClientVariables = {
@@ -317,5 +304,5 @@ export const useCreateClient = () => {
 
 export const deleteClient = async (id: number): Promise<void> => {
   const clientClient = new client.ClientsClient(ApiHelper.getApiBaseUrl());
-  await clientClient.delete(id);
+  await clientClient.delete(id, currentOrganizationSlug(), currentProjectSlug());
 };

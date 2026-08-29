@@ -36,3 +36,33 @@ export const KeysUrl = "/keys";
 export const ConfigurationIssuesUrl = "/configuration-issues";
 export const ConfigurationRulesUrl = "/configuration-rules";
 export const AuditLogsUrl = "/audit-logs";
+
+/**
+ * Tenant routing.
+ *
+ * Everything that belongs to a project lives under /o/{org}/p/{project}, so a URL
+ * always says which tenant it refers to and a link can be shared without the
+ * recipient landing in the wrong one. Organization-level screens sit one level up.
+ */
+export const OrganizationsUrl = "/organizations";
+export const OrganizationCreateUrl = "/organizations/new";
+export const AcceptInvitationUrl = "/invitations/accept";
+
+export const OrganizationSegment = "/o/:organizationSlug";
+export const ProjectSegment = "/o/:organizationSlug/p/:projectSlug";
+
+export const OrganizationProjectsUrl = OrganizationSegment;
+export const OrganizationMembersUrl = `${OrganizationSegment}/members`;
+export const OrganizationSettingsUrl = `${OrganizationSegment}/settings`;
+export const ProjectCreateUrl = `${OrganizationSegment}/projects/new`;
+
+/** Builds the organization-level path for a slug. */
+export const organizationPath = (organizationSlug: string, suffix = ""): string =>
+  `/o/${organizationSlug}${suffix}`;
+
+/** Builds a project-scoped path, e.g. projectPath("acme", "prod", "/clients"). */
+export const projectPath = (
+  organizationSlug: string,
+  projectSlug: string,
+  suffix = "",
+): string => `/o/${organizationSlug}/p/${projectSlug}${suffix}`;

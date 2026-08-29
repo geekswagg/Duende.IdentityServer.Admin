@@ -1,21 +1,22 @@
 import { useEffect } from "react";
-import { useApplicationInformation } from "@/services/InfoServices";
-import { useAuth } from "@/contexts/AuthContext";
-import { useTranslation } from "react-i18next";
+import { useBrandingContext } from "@/contexts/BrandingContext";
+import { useTenant } from "@/contexts/TenantContext";
 
+/**
+ * Keeps the browser tab title in step with the brand and the current tenant.
+ *
+ * With several projects open at once the product name alone is not enough to
+ * tell the tabs apart, so the organization and project are appended when known.
+ */
 export const useDocumentTitle = () => {
-  const { isAuthenticated } = useAuth();
-  const { t } = useTranslation();
-
-  const { data: applicationInfo } = useApplicationInformation({
-    enabled: isAuthenticated,
-  });
+  const { branding } = useBrandingContext();
+  const { organizationSlug, projectSlug } = useTenant();
 
   useEffect(() => {
-    if (isAuthenticated && applicationInfo?.applicationName) {
-      document.title = applicationInfo.applicationName;
-    } else {
-      document.title = t("Components.Loading.Loading");
-    }
-  }, [isAuthenticated, applicationInfo?.applicationName, t]);
+    const scope = [organizationSlug, projectSlug].filter(Boolean).join(" / ");
+
+    document.title = scope
+      ? `${scope} - ${branding.productName}`
+      : branding.productName;
+  }, [branding.productName, organizationSlug, projectSlug]);
 };

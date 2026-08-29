@@ -1,3 +1,4 @@
+import { currentOrganizationSlug, currentProjectSlug } from "@/routing/TenantLocation";
 import { SecretsFormData } from "@/components/SecretForm/SecretForm";
 import ApiHelper from "@/helpers/ApiHelper";
 import {
@@ -26,11 +27,7 @@ export const getApiResources = async (
     ApiHelper.getApiBaseUrl(),
   );
 
-  const apiResources = await apiResourceClient.get(
-    searchTerms,
-    pageIndex + 1,
-    pageSize,
-  );
+  const apiResources = await apiResourceClient.get(searchTerms, pageIndex + 1, pageSize, currentOrganizationSlug(), currentProjectSlug());
 
   const items =
     apiResources.apiResources?.map(
@@ -47,7 +44,7 @@ export const deleteApiResource = async (id: number): Promise<void> => {
   const apiResourcesClient = new client.ApiResourcesClient(
     ApiHelper.getApiBaseUrl(),
   );
-  await apiResourcesClient.delete(id);
+  await apiResourcesClient.delete(id, currentOrganizationSlug(), currentProjectSlug());
 };
 
 export const getApiResourceSecrets = async (
@@ -59,11 +56,7 @@ export const getApiResourceSecrets = async (
     ApiHelper.getApiBaseUrl(),
   );
 
-  const secrets = await apiResourcesClient.getSecrets(
-    apiResourceId,
-    pageIndex + 1,
-    pageSize,
-  );
+  const secrets = await apiResourcesClient.getSecrets(apiResourceId, pageIndex + 1, pageSize, currentOrganizationSlug(), currentProjectSlug());
 
   const secretsData: ApiResourceSecretData[] =
     secrets.apiSecrets?.map((secret) => ({
@@ -99,10 +92,7 @@ export const createApiResourceSecret = async (
   const apiResourcesClient = new client.ApiResourcesClient(
     ApiHelper.getApiBaseUrl(),
   );
-  await apiResourcesClient.postSecret(
-    apiResourceId,
-    new client.ApiSecretApiDto(apiResourceSecret),
-  );
+  await apiResourcesClient.postSecret(apiResourceId, currentOrganizationSlug(), currentProjectSlug(), new client.ApiSecretApiDto(apiResourceSecret));
 };
 
 export const useApiResource = (id: number) => {
@@ -119,7 +109,7 @@ export const getApiResource = async (
     ApiHelper.getApiBaseUrl(),
   );
 
-  const apiResource = await apiResourcesClient.get2(id);
+  const apiResource = await apiResourcesClient.get2(id, currentOrganizationSlug(), currentProjectSlug());
 
   return mapApiResourceToFormData(apiResource);
 };
@@ -131,12 +121,10 @@ export const createApiResource = async (apiResource: ApiResourceFormData) => {
 
   const apiResourceData = mapFormDataToApiResource(0, apiResource);
 
-  await apiResourcesClient.post(
-    new client.ApiResourceApiDto({
+  await apiResourcesClient.post(currentOrganizationSlug(), currentProjectSlug(), new client.ApiResourceApiDto({
       ...apiResourceData,
       id: 0,
-    }),
-  );
+    }));
 };
 
 export const updateApiResource = async (
@@ -149,12 +137,10 @@ export const updateApiResource = async (
 
   const apiResourceData = mapFormDataToApiResource(id, apiResource);
 
-  await apiResourcesClient.put(
-    new client.ApiResourceApiDto({
+  await apiResourcesClient.put(currentOrganizationSlug(), currentProjectSlug(), new client.ApiResourceApiDto({
       ...apiResourceData,
       id,
-    }),
-  );
+    }));
 };
 
 export const deleteApiResourceSecret = async (secretId: number) => {
@@ -162,7 +148,7 @@ export const deleteApiResourceSecret = async (secretId: number) => {
     ApiHelper.getApiBaseUrl(),
   );
 
-  await apiResourcesClient.deleteSecret(secretId);
+  await apiResourcesClient.deleteSecret(secretId, currentOrganizationSlug(), currentProjectSlug());
 };
 
 export const getApiResourceProperties = async (
@@ -174,11 +160,7 @@ export const getApiResourceProperties = async (
     ApiHelper.getApiBaseUrl(),
   );
 
-  const properties = await apiResourcesClient.getProperties(
-    resourceId,
-    pageIndex + 1,
-    pageSize,
-  );
+  const properties = await apiResourcesClient.getProperties(resourceId, pageIndex + 1, pageSize, currentOrganizationSlug(), currentProjectSlug());
 
   const propertiesData: PropertyData[] =
     properties.apiResourceProperties?.map((property) => ({
@@ -198,14 +180,11 @@ export const addApiResourceProperty = async (
     ApiHelper.getApiBaseUrl(),
   );
 
-  await apiResourcesClient.postProperty(
-    resourceId,
-    new client.ApiResourcePropertyApiDto({
+  await apiResourcesClient.postProperty(resourceId, currentOrganizationSlug(), currentProjectSlug(), new client.ApiResourcePropertyApiDto({
       key: data.key,
       value: data.value,
       id: 0,
-    }),
-  );
+    }));
 };
 
 export const deleteApiResourceProperty = async (id: number) => {
@@ -213,5 +192,5 @@ export const deleteApiResourceProperty = async (id: number) => {
     ApiHelper.getApiBaseUrl(),
   );
 
-  await apiResourcesClient.deleteProperty(id);
+  await apiResourcesClient.deleteProperty(id, currentOrganizationSlug(), currentProjectSlug());
 };
