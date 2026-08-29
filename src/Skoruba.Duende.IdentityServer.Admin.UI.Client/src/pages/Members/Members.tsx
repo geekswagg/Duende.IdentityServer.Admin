@@ -31,8 +31,17 @@ import {
 } from "@/services/TenancyService";
 import { useTenant } from "@/contexts/TenantContext";
 import { OrganizationRole, roleLabel } from "@/models/Tenancy/TenancyModels";
+import { getBaseHref } from "@/lib/utils";
+import { AcceptInvitationUrl } from "@/routing/Urls";
 
 const PAGE_SIZE = 50;
+
+/**
+ * The link the invitee actually opens. Built from the token because the token by
+ * itself is not something a person can act on.
+ */
+const invitationLink = (token: string): string =>
+  `${window.location.origin}${getBaseHref()}${AcceptInvitationUrl.replace(/^\//, "")}?token=${encodeURIComponent(token)}`;
 
 const ROLES = [
   OrganizationRole.Member,
@@ -183,24 +192,24 @@ const Members: React.FC = () => {
       {issuedToken && (
         <div className="mb-6 rounded-lg border border-amber-500/40 bg-amber-500/5 p-4">
           <p className="text-sm font-medium">
-            {t("Members.TokenOnceTitle", "Copy this invitation token now")}
+            {t("Members.TokenOnceTitle", "Copy this invitation link now")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {t(
               "Members.TokenOnceHint",
-              "It is stored only as a hash and cannot be shown again. Send it to the invitee to let them join.",
+              "The token is stored only as a hash and cannot be shown again. Send this link to the invitee; it can only be redeemed by the address it was sent to.",
             )}
           </p>
           <div className="mt-3 flex items-center gap-2">
             <code className="flex-1 overflow-x-auto rounded bg-muted px-3 py-2 text-xs">
-              {issuedToken}
+              {invitationLink(issuedToken)}
             </code>
             <Button
               type="button"
               variant="secondary"
               onClick={() => {
-                navigator.clipboard?.writeText(issuedToken);
-                toast({ title: t("Members.TokenCopied", "Token copied") });
+                navigator.clipboard?.writeText(invitationLink(issuedToken));
+                toast({ title: t("Members.LinkCopied", "Invitation link copied") });
               }}
             >
               <Copy className="h-4 w-4" />

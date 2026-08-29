@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -13,6 +13,7 @@ using Skoruba.Duende.IdentityServer.Admin.EntityFramework.Shared.DbContexts;
 using Skoruba.Duende.IdentityServer.Admin.EntityFramework.Shared.Entities.Identity;
 using Skoruba.Duende.IdentityServer.Shared.Configuration.Helpers;
 using Skoruba.Duende.IdentityServer.STS.Identity.Configuration;
+using Skoruba.Duende.IdentityServer.Shared.Configuration.Configuration.Branding;
 using Skoruba.Duende.IdentityServer.STS.Identity.Configuration.Constants;
 using Skoruba.Duende.IdentityServer.STS.Identity.Configuration.Interfaces;
 using Skoruba.Duende.IdentityServer.STS.Identity.Helpers;
@@ -147,6 +148,17 @@ namespace Skoruba.Duende.IdentityServer.STS.Identity
             var rootConfiguration = new RootConfiguration();
             Configuration.GetSection(ConfigurationConsts.AdminConfigurationKey).Bind(rootConfiguration.AdminConfiguration);
             Configuration.GetSection(ConfigurationConsts.RegisterConfigurationKey).Bind(rootConfiguration.RegisterConfiguration);
+
+            // Bound only when the section is actually present. A host that has not
+            // been white-labelled keeps a null here, and the views fall back to the
+            // AdminConfiguration title and favicon they used before.
+            var brandingSection = Configuration.GetSection(BrandingConfiguration.SectionName);
+
+            if (brandingSection.Exists())
+            {
+                rootConfiguration.BrandingConfiguration = brandingSection.Get<BrandingConfiguration>();
+            }
+
             return rootConfiguration;
         }
     }

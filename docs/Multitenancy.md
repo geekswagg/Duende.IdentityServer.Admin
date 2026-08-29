@@ -101,6 +101,23 @@ Rules that are enforced rather than merely suggested:
   signed-in user's e-mail matches the invited address, so a forwarded link
   cannot move access to someone else.
 
+### Invitation flow
+
+An Owner or Admin invites an address from the members screen. The response
+carries the raw token once; the UI renders it as a ready-to-send link to
+`/invitations/accept?token=...` and cannot show it again.
+
+The accept page does **not** redeem on load. It shows which account is about to
+redeem the invitation and waits for an explicit click, because the invitation is
+bound to the address it was sent to and the user may need to sign in as someone
+else first. It also stops link scanners and prefetchers from silently consuming
+a single-use token.
+
+Every failure — unknown, expired, revoked, already used, wrong account — returns
+the same message, so a probe cannot tell them apart.
+
+There is no e-mail delivery yet; the inviter sends the link themselves.
+
 ### Platform operators
 
 The existing `AdministrationRole` from `AdminApiConfiguration` is reused as the
@@ -134,10 +151,18 @@ shell needs it before sign-in.
 }
 ```
 
-This drives the sidebar name, logo, footer, browser tab title and favicon.
-`PrimaryColor` is applied as the `--brand-primary` custom property, so a
-deployment can re-tint the UI without a Tailwind rebuild. Every field has a
-neutral default, and fields fall back individually.
+This drives the sidebar name, logo, footer, browser tab title and favicon in the
+admin UI, and the title, favicon, header logo, footer and accent colour in the
+STS sign-in, consent and account screens.
+
+`PrimaryColor` is applied as the `--brand-primary` custom property in both apps,
+so a deployment can re-tint without a Tailwind rebuild.
+
+Every field has a neutral default and falls back individually, so a partially
+filled section still renders. The STS goes further and binds the section only
+when it is present: a host without a `Branding` section keeps a null and its
+views fall back to the older `AdminConfiguration.PageTitle` / `FaviconUri` /
+`HomePageLogoUri`, leaving an unbranded deployment completely unaffected.
 
 Namespaces and assembly names are still `Skoruba.*`. Only user-visible surfaces
 are branded, which keeps merges from upstream possible; the mechanical rename is

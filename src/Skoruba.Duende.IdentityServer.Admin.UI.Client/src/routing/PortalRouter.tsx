@@ -5,6 +5,7 @@ import MinimalLayout from "@/components/Layout/MinimalLayout";
 import { TenantProvider } from "@/contexts/TenantContext";
 import { getBaseHref } from "@/lib/utils";
 import {
+  AcceptInvitationUrl,
   AccessDeniedUrl,
   NotFoundUrl,
   OrganizationCreateUrl,
@@ -24,6 +25,9 @@ const OrganizationCreate = lazy(
 const Projects = lazy(() => import("@/pages/Projects/Projects"));
 const ProjectCreate = lazy(() => import("@/pages/Projects/ProjectCreate"));
 const Members = lazy(() => import("@/pages/Members/Members"));
+const AcceptInvitation = lazy(
+  () => import("@/pages/Invitations/AcceptInvitation"),
+);
 const AccessDenied = lazy(() => import("@/pages/AccessDenied/AccessDenied"));
 const Unauthorized = lazy(() => import("@/pages/Unauthorized/Unauthorized"));
 
@@ -57,6 +61,7 @@ export const createPortalRouter = () =>
           { path: OrganizationProjectsUrl, element: <Projects /> },
           { path: ProjectCreateUrl, element: <ProjectCreate /> },
           { path: OrganizationMembersUrl, element: <Members /> },
+          { path: AcceptInvitationUrl, element: <AcceptInvitation /> },
           {
             path: NotFoundUrl,
             element: <Navigate to={OrganizationsUrl} replace />,

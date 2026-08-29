@@ -224,6 +224,25 @@ export const useRemoveMember = (organizationSlug: string | undefined) => {
   });
 };
 
+/**
+ * Redeems an invitation token for the signed-in user.
+ *
+ * The organization list is invalidated on success because the user has just
+ * gained access to one that was previously invisible to them.
+ */
+export const useAcceptInvitation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (token: string) =>
+      (await organizationsClient().acceptInvitation({
+        token,
+      } as never)) as unknown as Organization,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: [queryKeys.organizations] }),
+  });
+};
+
 export const useCreateInvitation = (organizationSlug: string | undefined) => {
   const queryClient = useQueryClient();
 

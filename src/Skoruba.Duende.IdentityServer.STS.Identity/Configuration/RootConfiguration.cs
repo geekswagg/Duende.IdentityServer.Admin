@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0.
 
 using Skoruba.Duende.IdentityServer.Shared.Configuration.Configuration.Identity;
+using Skoruba.Duende.IdentityServer.Shared.Configuration.Configuration.Branding;
 using Skoruba.Duende.IdentityServer.STS.Identity.Configuration.Interfaces;
 
 namespace Skoruba.Duende.IdentityServer.STS.Identity.Configuration
@@ -10,5 +11,7 @@ namespace Skoruba.Duende.IdentityServer.STS.Identity.Configuration
     {      
         public AdminConfiguration AdminConfiguration { get; } = new AdminConfiguration();
         public RegisterConfiguration RegisterConfiguration { get; } = new RegisterConfiguration();
+
+        public BrandingConfiguration BrandingConfiguration { get; set; }
     }
 }

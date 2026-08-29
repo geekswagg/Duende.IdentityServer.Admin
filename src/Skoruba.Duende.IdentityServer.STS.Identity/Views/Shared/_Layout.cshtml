@@ -15,6 +15,27 @@
     {
         name = Context.User?.GetDisplayName();
     }
+
+    // Branding is authoritative when the host is white-labelled; each value falls
+    // back individually to the older AdminConfiguration so a partially filled
+    // section still renders, and an unbranded host is completely unaffected.
+    var branding = RootConfiguration.BrandingConfiguration;
+
+    var productName = !string.IsNullOrWhiteSpace(branding?.ProductName)
+        ? branding.ProductName
+        : RootConfiguration.AdminConfiguration.PageTitle;
+
+    var faviconUrl = !string.IsNullOrWhiteSpace(branding?.FaviconUrl)
+        ? branding.FaviconUrl
+        : RootConfiguration.AdminConfiguration.FaviconUri;
+
+    var logoUrl = !string.IsNullOrWhiteSpace(branding?.LogoUrl)
+        ? branding.LogoUrl
+        : RootConfiguration.AdminConfiguration.HomePageLogoUri;
+
+    var copyrightName = !string.IsNullOrWhiteSpace(branding?.CompanyName)
+        ? branding.CompanyName
+        : productName;
 }
 @inject SignInManager<UserIdentity> SignInManager
 @{
@@ -27,16 +48,19 @@
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@RootConfiguration.AdminConfiguration.PageTitle</title>
-    <link rel="icon" type="image/x-icon" href="@UrlHelper.Content(RootConfiguration.AdminConfiguration.FaviconUri)" />
-    <link rel="shortcut icon" type="image/x-icon"
-          href="@UrlHelper.Content(@RootConfiguration.AdminConfiguration.FaviconUri)" />
+    <title>@productName</title>
+    <link rel="icon" href="@UrlHelper.Content(faviconUrl)" />
+    <link rel="shortcut icon" href="@UrlHelper.Content(faviconUrl)" />
     <script src="~/js/theme-init.js" asp-append-version="true"></script>
     <link href="~/css/app.css" asp-append-version="true" rel="stylesheet" />
     @if (!string.IsNullOrEmpty(RootConfiguration.AdminConfiguration.CustomThemeCss))
     {
         <link href="@UrlHelper.Content(RootConfiguration.AdminConfiguration.CustomThemeCss)" asp-append-version="true"
               rel="stylesheet" />
+    }
+    @if (!string.IsNullOrWhiteSpace(branding?.PrimaryColor))
+    {
+        <style>:root { --brand-primary: @branding.PrimaryColor; }</style>
     }
     @await RenderSectionAsync("styles", required: false)
 </head>
@@ -45,9 +69,13 @@
     <header
         class="sticky top-0 z-50 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <nav class="container flex h-16 items-center">
-            <a class="text-lg font-semibold tracking-tight hover:opacity-90" asp-area="" asp-controller="Home"
-                   asp-action="Index">
-                @RootConfiguration.AdminConfiguration.PageTitle
+            <a class="inline-flex items-center gap-2 text-lg font-semibold tracking-tight hover:opacity-90"
+                   asp-area="" asp-controller="Home" asp-action="Index">
+                @if (!string.IsNullOrWhiteSpace(logoUrl))
+                {
+                    <img src="@UrlHelper.Content(logoUrl)" alt="@productName" class="h-8 w-auto max-w-[140px] object-contain" />
+                }
+                <span>@productName</span>
             </a>
             <div class="ml-auto hidden items-center gap-4 md:flex">
                 @if (User.Identity.IsAuthenticated && !string.IsNullOrEmpty(name))
@@ -234,10 +262,27 @@
         <div class="container px-4 py-6 md:px-6">
             <div class="grid gap-6 md:grid-cols-3 md:items-center">
                 <div class="space-y-1">
-                    <div class="font-semibold">@RootConfiguration.AdminConfiguration.PageTitle</div>
-                    <small class="text-muted-foreground">@Localizer["FooterCopyright"] @DateTime.Now.Year - @(await Html.PartialAsync("Common/ApplicationVersion"))</small>
+                    <div class="font-semibold">@productName</div>
+                    <small class="text-muted-foreground">@Localizer["FooterCopyright"] @DateTime.Now.Year @copyrightName - @(await Html.PartialAsync("Common/ApplicationVersion"))</small>
                     </div>
-                    <div></div>
+                    <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                        @if (!string.IsNullOrWhiteSpace(branding?.DocsUrl))
+                        {
+                            <a class="hover:underline" href="@branding.DocsUrl">@Localizer["Docs"]</a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(branding?.PrivacyUrl))
+                        {
+                            <a class="hover:underline" href="@branding.PrivacyUrl">@Localizer["Privacy"]</a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(branding?.TermsUrl))
+                        {
+                            <a class="hover:underline" href="@branding.TermsUrl">@Localizer["Terms"]</a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(branding?.SupportEmail))
+                        {
+                            <a class="hover:underline" href="mailto:@branding.SupportEmail">@Localizer["Support"]</a>
+                        }
+                    </div>
                     <div class="flex justify-center md:justify-end">
                         @await Html.PartialAsync("Common/SelectLanguage")
                     </div>
