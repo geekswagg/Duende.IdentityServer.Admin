@@ -37,6 +37,29 @@ stages:
         # Requires "Allow scripts to access the OAuth token" on the pipeline.
         SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 
+  - job: SnykScan
+    displayName: 'Snyk security scan'
+    steps:
+    - task: UseDotNet@2
+      displayName: 'Install .NET SDK'
+      inputs:
+        packageType: 'sdk'
+        version: '10.0.x'
+      retryCountOnTaskFailure: 3
+
+    - script: dotnet restore $(solution)
+      displayName: 'Restore'
+
+    - task: SnykSecurityScan@1
+      displayName: 'Snyk: .NET dependency scan'
+      inputs:
+        serviceConnectionEndpoint: 'Snyk'
+        testType: 'app'
+        targetFile: '$(solution)'
+        monitorWhen: 'always'
+        failOnIssues: false
+        additionalArguments: '--all-projects'
+
   - job: BuildTest
     displayName: 'Build & test'
     steps:

@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using NSwag.AspNetCore;
 using Skoruba.AuditLogging.EntityFramework.Entities;
 using Skoruba.Duende.IdentityServer.Admin.Api.Configuration;
@@ -17,6 +18,7 @@ using Skoruba.Duende.IdentityServer.Admin.EntityFramework.Shared.DbContexts;
 using Skoruba.Duende.IdentityServer.Admin.EntityFramework.Shared.Entities.Identity;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.Configuration;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers;
+using Skoruba.Duende.IdentityServer.Admin.UI.Api.Tenancy;
 using Skoruba.Duende.IdentityServer.Shared.Configuration.Helpers;
 using Skoruba.Duende.IdentityServer.Shared.Dtos;
 using Skoruba.Duende.IdentityServer.Shared.Dtos.Identity;
@@ -63,6 +65,8 @@ namespace Skoruba.Duende.IdentityServer.Admin.Api
                 IdentityUsersDto, IdentityRolesDto, IdentityUserRolesDto,
                 IdentityUserClaimsDto, IdentityUserProviderDto, IdentityUserProvidersDto, IdentityUserChangePasswordDto,
                 IdentityRoleClaimsDto, IdentityUserClaimDto, IdentityRoleClaimDto>(Configuration, adminApiConfiguration);
+
+            RegisterTenantMiddleware(services);
 
             services.AddSwaggerServices(adminApiConfiguration);
 
@@ -119,6 +123,22 @@ namespace Skoruba.Duende.IdentityServer.Admin.Api
         public virtual void RegisterAuthorization(IServiceCollection services)
         {
             services.AddAuthorizationPolicies();
+        }
+
+        /// <summary>
+        /// Adds TenantRouteConvention and TenantResolutionFilter to MVC.
+        /// Override in test hosts to skip tenant middleware so unscoped routes remain reachable.
+        /// </summary>
+        protected virtual void RegisterTenantMiddleware(IServiceCollection services)
+        {
+            services.Configure<MvcOptions>(o =>
+            {
+                o.Conventions.Add(new TenantRouteConvention());
+
+                // Global filter: a scoped controller without this filter would be
+                // reachable without any membership check.
+                o.Filters.Add<TenantResolutionFilter>();
+            });
         }
 
         public virtual void UseAuthentication(IApplicationBuilder app)
