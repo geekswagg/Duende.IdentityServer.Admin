@@ -55,7 +55,6 @@ stages:
       inputs:
         serviceConnectionEndpoint: 'snyk-integration'
         testType: 'app'
-        targetFile: '$(solution)'
         monitorWhen: 'always'
         failOnIssues: false
         additionalArguments: '--all-projects'
