@@ -53,7 +53,7 @@ stages:
     - task: SnykSecurityScan@1
       displayName: 'Snyk: .NET dependency scan'
       inputs:
-        serviceConnectionEndpoint: 'snyk-integration'
+        serviceConnectionEndpoint: 'snyk-integratoin'
         testType: 'app'
         targetFile: '$(solution)'
         monitorWhen: 'always'
