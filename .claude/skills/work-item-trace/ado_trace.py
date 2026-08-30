@@ -220,24 +220,71 @@ def cmd_link(args):
     return 0
 
 
+# CMMI advances one step at a time: a work item cannot jump Proposed -> Resolved.
+# ADO rejects the skip with "the value 'X' is not in the list of supported values",
+# which reads like the state is invalid when it is really the *transition* that is.
+STATE_ORDER = ["Proposed", "Active", "Resolved", "Closed"]
+
+
+def _transition_path(current, target):
+    """States to walk through, inclusive of the target.
+
+    Returns just [target] when either end is off the linear path (Removed, or an
+    unrecognised custom state) and lets ADO arbitrate.
+    """
+    if current not in STATE_ORDER or target not in STATE_ORDER:
+        return [target]
+
+    here, there = STATE_ORDER.index(current), STATE_ORDER.index(target)
+    if here == there:
+        return []
+    # A plain slice with a negative step and stop=-1 does not mean "through
+    # index 0" in Python - -1 is index len-1, so walking backward to Proposed
+    # (index 0) needs the None sentinel, not the naive here+step:there+step form.
+    step = 1 if there > here else -1
+    stop = there + step
+    return STATE_ORDER[here + step: stop if stop >= 0 else None: step]
+
+
+def _wi_state(wid):
+    t, _ = _curl("GET", f"{ORG}/{PROJ}/_apis/wit/workitems/{wid}?fields=System.State&api-version=7.0")
+    return ((_json(t) or {}).get("fields") or {}).get("System.State")
+
+
 def cmd_state(args):
-    def build(include_reason):
-        ops = [{"op": "add", "path": "/fields/System.State", "value": args.to}]
+    def build(to, include_reason, include_comment):
+        ops = [{"op": "add", "path": "/fields/System.State", "value": to}]
         if args.reason and include_reason:
             ops.append({"op": "add", "path": "/fields/System.Reason", "value": args.reason})
-        if args.comment:
+        if args.comment and include_comment:
             ops.append({"op": "add", "path": "/fields/System.History", "value": args.comment})
         return ops
-    _, c, raw = wi_patch(args.wi, build(True))
-    note = ""
-    if not c.startswith("2") and args.reason and "Reason" in raw:
-        # CMMI restricts the System.Reason vocabulary per transition; the supplied
-        # reason isn't valid here. Retry with the transition's default reason so the
-        # state change still lands (provenance stays in the --comment).
-        _, c, raw = wi_patch(args.wi, build(False))
-        note = " (reason omitted — not valid for this transition)"
-    print(f"  #{args.wi} -> {args.to} [{c}]{note}" + ("" if c.startswith("2") else " " + raw[:160]))
-    return 0 if c.startswith("2") else 1
+
+    current = _wi_state(args.wi)
+    path = _transition_path(current, args.to) if current else [args.to]
+
+    if not path:
+        print(f"  #{args.wi} already {args.to}")
+        return 0
+
+    for i, to in enumerate(path):
+        final = i == len(path) - 1
+        # Reason and comment describe the destination, so only stamp them on the
+        # last hop; intermediate steps are bookkeeping.
+        _, c, raw = wi_patch(args.wi, build(to, final, final))
+        note = ""
+        if not c.startswith("2") and final and args.reason and "Reason" in raw:
+            # CMMI restricts the System.Reason vocabulary per transition; the
+            # supplied reason is not valid here. Retry with the transition's
+            # default so the state change still lands (provenance is in --comment).
+            _, c, raw = wi_patch(args.wi, build(to, False, True))
+            note = " (reason omitted — not valid for this transition)"
+        if not final:
+            note += " (intermediate)"
+        print(f"  #{args.wi} -> {to} [{c}]{note}" + ("" if c.startswith("2") else " " + raw[:160]))
+        if not c.startswith("2"):
+            return 1
+    return 0
 
 
 def cmd_audit(args):
