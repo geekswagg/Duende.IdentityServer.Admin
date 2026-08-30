@@ -21,7 +21,7 @@ namespace Skoruba.Duende.IdentityServer.Admin.BusinessLogic.Extensions
     {
         public static IServiceCollection AddAdminServices<TAdminDbContext>(
             this IServiceCollection services)
-            where TAdminDbContext : DbContext, IAdminPersistedGrantDbContext, IAdminConfigurationDbContext, IAdminLogDbContext, IAdminConfigurationStoreDbContext
+            where TAdminDbContext : DbContext, IAdminPersistedGrantDbContext, IAdminConfigurationDbContext, IAdminLogDbContext, IAdminConfigurationStoreDbContext, IAdminTenancyDbContext
         {
 
             return services.AddAdminServices<TAdminDbContext, TAdminDbContext, TAdminDbContext, TAdminDbContext>();
@@ -31,7 +31,7 @@ namespace Skoruba.Duende.IdentityServer.Admin.BusinessLogic.Extensions
             where TPersistedGrantDbContext : DbContext, IAdminPersistedGrantDbContext
             where TConfigurationDbContext : DbContext, IAdminConfigurationDbContext
             where TLogDbContext : DbContext, IAdminLogDbContext
-            where TAdminConfigurationDbContext : DbContext, IAdminConfigurationStoreDbContext
+            where TAdminConfigurationDbContext : DbContext, IAdminConfigurationStoreDbContext, IAdminTenancyDbContext
         {
             //Repositories
             services.AddTransient<IClientRepository, ClientRepository<TConfigurationDbContext>>();
@@ -44,6 +44,11 @@ namespace Skoruba.Duende.IdentityServer.Admin.BusinessLogic.Extensions
             services.AddTransient<ILogRepository, LogRepository<TLogDbContext>>();
             services.AddTransient<IDashboardRepository, DashboardRepository<TConfigurationDbContext>>();
             services.AddTransient<IConfigurationIssuesRepository, ConfigurationIssuesRepository<TConfigurationDbContext, TAdminConfigurationDbContext>>();
+
+            // Tenancy - organizations, projects and membership. The project-resource
+            // repository reads across projects, so it targets the configuration context.
+            services.AddTransient<ITenancyRepository, TenancyRepository<TAdminConfigurationDbContext>>();
+            services.AddTransient<IProjectResourceRepository, ProjectResourceRepository<TConfigurationDbContext>>();
 
             // Configuration Rules
             services.AddTransient<IConfigurationRulesRepository, ConfigurationRulesRepository<TAdminConfigurationDbContext>>();
@@ -62,6 +67,7 @@ namespace Skoruba.Duende.IdentityServer.Admin.BusinessLogic.Extensions
             services.AddTransient<IDashboardService, DashboardService>();
             services.AddTransient<IConfigurationIssuesService, ConfigurationIssuesService>();
             services.AddTransient<IConfigurationRulesService, ConfigurationRulesService>();
+            services.AddTransient<ITenancyService, TenancyService>();
 
             //Resources
             services.AddScoped<IApiResourceServiceResources, ApiResourceServiceResources>();

@@ -10,14 +10,16 @@ using Skoruba.Duende.IdentityServer.Admin.BusinessLogic.Identity.Services.Interf
 using Skoruba.Duende.IdentityServer.Admin.BusinessLogic.Services.Interfaces;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.Configuration.Constants;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.ExceptionHandling;
+using Skoruba.Duende.IdentityServer.Admin.UI.Api.Tenancy;
 
 namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [ProjectScoped]
     [TypeFilter(typeof(ControllerExceptionFilterAttribute))]
     [Produces("application/json")]
-    [Authorize(Policy = AuthorizationConsts.AdministrationPolicy)]
+    [Authorize(Policy = AuthorizationConsts.TenantPolicy)]
     public class DashboardController : ControllerBase
     {
         private readonly IDashboardService _dashboardService;
@@ -37,6 +39,13 @@ namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Controllers
             return Ok(dashboardIdentityServer);
         }
         
+        /// <summary>
+        /// Deployment-wide user and role counts. Unlike the IdentityServer figures
+        /// above, these are not project data and the tenant query filters do not
+        /// narrow them, so this stays restricted to platform operators even though
+        /// the rest of the controller is open to tenant members.
+        /// </summary>
+        [Authorize(Policy = AuthorizationConsts.AdministrationPolicy)]
         [HttpGet(nameof(GetDashboardIdentity))]
         public async Task<ActionResult<DashboardIdentityDto>> GetDashboardIdentity()
         {

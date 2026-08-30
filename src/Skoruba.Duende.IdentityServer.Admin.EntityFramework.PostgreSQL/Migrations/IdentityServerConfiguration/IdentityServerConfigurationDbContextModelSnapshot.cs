@@ -17,7 +17,7 @@ namespace Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL.Migrati
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.1")
+                .HasAnnotation("ProductVersion", "10.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -59,6 +59,9 @@ namespace Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL.Migrati
                     b.Property<bool>("NonEditable")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("RequireResourceIndicator")
                         .HasColumnType("boolean");
 
@@ -72,6 +75,8 @@ namespace Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL.Migrati
 
                     b.HasIndex("Name")
                         .IsUnique();
+
+                    b.HasIndex("ProjectId");
 
                     b.ToTable("ApiResources", (string)null);
                 });
@@ -227,6 +232,9 @@ namespace Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL.Migrati
                     b.Property<bool>("NonEditable")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("Required")
                         .HasColumnType("boolean");
 
@@ -240,6 +248,8 @@ namespace Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL.Migrati
 
                     b.HasIndex("Name")
                         .IsUnique();
+
+                    b.HasIndex("ProjectId");
 
                     b.ToTable("ApiScopes", (string)null);
                 });
@@ -428,6 +438,9 @@ namespace Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL.Migrati
                     b.Property<int?>("PollingInterval")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("ProtocolType")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -480,6 +493,8 @@ namespace Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL.Migrati
 
                     b.HasIndex("ClientId")
                         .IsUnique();
+
+                    b.HasIndex("ProjectId");
 
                     b.ToTable("Clients", (string)null);
                 });
@@ -805,6 +820,9 @@ namespace Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL.Migrati
                     b.Property<bool>("NonEditable")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("ProjectId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("Required")
                         .HasColumnType("boolean");
 
@@ -818,6 +836,8 @@ namespace Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL.Migrati
 
                     b.HasIndex("Name")
                         .IsUnique();
+
+                    b.HasIndex("ProjectId");
 
                     b.ToTable("IdentityResources", (string)null);
                 });

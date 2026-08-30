@@ -11,12 +11,14 @@ using Skoruba.Duende.IdentityServer.Admin.BusinessLogic.Services.Interfaces;
 using Skoruba.Duende.IdentityServer.Admin.EntityFramework.Admin.Storage.Entities;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.Configuration.Constants;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.ExceptionHandling;
+using Skoruba.Duende.IdentityServer.Admin.UI.Api.Tenancy;
 
 namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize(Policy = AuthorizationConsts.AdministrationPolicy)]
+[ProjectScoped]
+[Authorize(Policy = AuthorizationConsts.TenantPolicy)]
 [TypeFilter(typeof(ControllerExceptionFilterAttribute))]
 public class ConfigurationIssuesController(IConfigurationIssuesService configurationIssuesService) : ControllerBase
 {

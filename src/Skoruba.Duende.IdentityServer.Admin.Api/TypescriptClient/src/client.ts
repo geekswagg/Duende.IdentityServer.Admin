@@ -21,35 +21,35 @@ export class WebApiClientBase {
 
 export interface IApiResourcesClient {
 
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ApiResourcesApiDto>;
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiResourcesApiDto>;
 
-    post(apiResourceApi: ApiResourceApiDto): Promise<ApiResourceApiDto>;
+    post(organizationSlug: string, projectSlug: string, apiResourceApi: ApiResourceApiDto): Promise<ApiResourceApiDto>;
 
-    put(apiResourceApi: ApiResourceApiDto): Promise<void>;
+    put(organizationSlug: string, projectSlug: string, apiResourceApi: ApiResourceApiDto): Promise<void>;
 
-    canInsertApiResource(id: number | undefined, name: string | null | undefined): Promise<boolean>;
+    canInsertApiResource(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
 
-    canInsertApiResourceProperty(id: number | undefined, key: string | null | undefined): Promise<boolean>;
+    canInsertApiResourceProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
 
-    get2(id: number): Promise<ApiResourceApiDto>;
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<ApiResourceApiDto>;
 
-    delete(id: number): Promise<void>;
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
 
-    getSecrets(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiSecretsApiDto>;
+    getSecrets(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiSecretsApiDto>;
 
-    postSecret(id: number, clientSecretApi: ApiSecretApiDto): Promise<ApiSecretApiDto>;
+    postSecret(id: number, organizationSlug: string, projectSlug: string, clientSecretApi: ApiSecretApiDto): Promise<ApiSecretApiDto>;
 
-    getSecret(secretId: number): Promise<ApiSecretApiDto>;
+    getSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<ApiSecretApiDto>;
 
-    deleteSecret(secretId: number): Promise<void>;
+    deleteSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiResourcePropertiesApiDto>;
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiResourcePropertiesApiDto>;
 
-    postProperty(id: number, apiPropertyApi: ApiResourcePropertyApiDto): Promise<ApiResourcePropertyApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, apiPropertyApi: ApiResourcePropertyApiDto): Promise<ApiResourcePropertyApiDto>;
 
-    getProperty(propertyId: number): Promise<ApiResourcePropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ApiResourcePropertyApiDto>;
 
-    deleteProperty(propertyId: number): Promise<void>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 }
 
 export class ApiResourcesClient extends WebApiClientBase implements IApiResourcesClient {
@@ -63,8 +63,14 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         this.baseUrl = baseUrl ?? "";
     }
 
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ApiResourcesApiDto> {
-        let url_ = this.baseUrl + "/api/ApiResources?";
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiResourcesApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (searchText !== undefined && searchText !== null)
             url_ += "searchText=" + encodeURIComponent("" + searchText) + "&";
         if (page === null)
@@ -117,8 +123,14 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<ApiResourcesApiDto>(null as any);
     }
 
-    post(apiResourceApi: ApiResourceApiDto): Promise<ApiResourceApiDto> {
-        let url_ = this.baseUrl + "/api/ApiResources";
+    post(organizationSlug: string, projectSlug: string, apiResourceApi: ApiResourceApiDto): Promise<ApiResourceApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(apiResourceApi);
@@ -172,8 +184,14 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<ApiResourceApiDto>(null as any);
     }
 
-    put(apiResourceApi: ApiResourceApiDto): Promise<void> {
-        let url_ = this.baseUrl + "/api/ApiResources";
+    put(organizationSlug: string, projectSlug: string, apiResourceApi: ApiResourceApiDto): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(apiResourceApi);
@@ -230,8 +248,14 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<void>(null as any);
     }
 
-    canInsertApiResource(id: number | undefined, name: string | null | undefined): Promise<boolean> {
-        let url_ = this.baseUrl + "/api/ApiResources/CanInsertApiResource?";
+    canInsertApiResource(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/CanInsertApiResource?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -281,8 +305,14 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<boolean>(null as any);
     }
 
-    canInsertApiResourceProperty(id: number | undefined, key: string | null | undefined): Promise<boolean> {
-        let url_ = this.baseUrl + "/api/ApiResources/CanInsertApiResourceProperty?";
+    canInsertApiResourceProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/CanInsertApiResourceProperty?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -332,11 +362,17 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<boolean>(null as any);
     }
 
-    get2(id: number): Promise<ApiResourceApiDto> {
-        let url_ = this.baseUrl + "/api/ApiResources/{id}";
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<ApiResourceApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -379,11 +415,17 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<ApiResourceApiDto>(null as any);
     }
 
-    delete(id: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/ApiResources/{id}";
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -429,11 +471,17 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<void>(null as any);
     }
 
-    getSecrets(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiSecretsApiDto> {
-        let url_ = this.baseUrl + "/api/ApiResources/{id}/Secrets?";
+    getSecrets(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiSecretsApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/{id}/Secrets?";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
         else if (page !== undefined)
@@ -484,11 +532,17 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<ApiSecretsApiDto>(null as any);
     }
 
-    postSecret(id: number, clientSecretApi: ApiSecretApiDto): Promise<ApiSecretApiDto> {
-        let url_ = this.baseUrl + "/api/ApiResources/{id}/Secrets";
+    postSecret(id: number, organizationSlug: string, projectSlug: string, clientSecretApi: ApiSecretApiDto): Promise<ApiSecretApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/{id}/Secrets";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(clientSecretApi);
@@ -542,11 +596,17 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<ApiSecretApiDto>(null as any);
     }
 
-    getSecret(secretId: number): Promise<ApiSecretApiDto> {
-        let url_ = this.baseUrl + "/api/ApiResources/Secrets/{secretId}";
+    getSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<ApiSecretApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/Secrets/{secretId}";
         if (secretId === undefined || secretId === null)
             throw new globalThis.Error("The parameter 'secretId' must be defined.");
         url_ = url_.replace("{secretId}", encodeURIComponent("" + secretId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -589,11 +649,17 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<ApiSecretApiDto>(null as any);
     }
 
-    deleteSecret(secretId: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/ApiResources/Secrets/{secretId}";
+    deleteSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/Secrets/{secretId}";
         if (secretId === undefined || secretId === null)
             throw new globalThis.Error("The parameter 'secretId' must be defined.");
         url_ = url_.replace("{secretId}", encodeURIComponent("" + secretId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -639,11 +705,17 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<void>(null as any);
     }
 
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiResourcePropertiesApiDto> {
-        let url_ = this.baseUrl + "/api/ApiResources/{id}/Properties?";
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiResourcePropertiesApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/{id}/Properties?";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
         else if (page !== undefined)
@@ -701,11 +773,17 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<ApiResourcePropertiesApiDto>(null as any);
     }
 
-    postProperty(id: number, apiPropertyApi: ApiResourcePropertyApiDto): Promise<ApiResourcePropertyApiDto> {
-        let url_ = this.baseUrl + "/api/ApiResources/{id}/Properties";
+    postProperty(id: number, organizationSlug: string, projectSlug: string, apiPropertyApi: ApiResourcePropertyApiDto): Promise<ApiResourcePropertyApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/{id}/Properties";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(apiPropertyApi);
@@ -759,11 +837,17 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<ApiResourcePropertyApiDto>(null as any);
     }
 
-    getProperty(propertyId: number): Promise<ApiResourcePropertyApiDto> {
-        let url_ = this.baseUrl + "/api/ApiResources/Properties/{propertyId}";
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ApiResourcePropertyApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/Properties/{propertyId}";
         if (propertyId === undefined || propertyId === null)
             throw new globalThis.Error("The parameter 'propertyId' must be defined.");
         url_ = url_.replace("{propertyId}", encodeURIComponent("" + propertyId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -806,11 +890,17 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
         return Promise.resolve<ApiResourcePropertyApiDto>(null as any);
     }
 
-    deleteProperty(propertyId: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/ApiResources/Properties/{propertyId}";
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiResources/Properties/{propertyId}";
         if (propertyId === undefined || propertyId === null)
             throw new globalThis.Error("The parameter 'propertyId' must be defined.");
         url_ = url_.replace("{propertyId}", encodeURIComponent("" + propertyId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -859,27 +949,27 @@ export class ApiResourcesClient extends WebApiClientBase implements IApiResource
 
 export interface IApiScopesClient {
 
-    getScopes(search: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ApiScopesApiDto>;
+    getScopes(search: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiScopesApiDto>;
 
-    postScope(apiScopeApi: ApiScopeApiDto): Promise<ApiScopeApiDto>;
+    postScope(organizationSlug: string, projectSlug: string, apiScopeApi: ApiScopeApiDto): Promise<ApiScopeApiDto>;
 
-    putScope(apiScopeApi: ApiScopeApiDto): Promise<void>;
+    putScope(organizationSlug: string, projectSlug: string, apiScopeApi: ApiScopeApiDto): Promise<void>;
 
-    canInsertApiScope(id: number | undefined, name: string | null | undefined): Promise<boolean>;
+    canInsertApiScope(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
 
-    canInsertApiScopeProperty(id: number | undefined, key: string | null | undefined): Promise<boolean>;
+    canInsertApiScopeProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
 
-    getScope(id: number): Promise<ApiScopeApiDto>;
+    getScope(id: number, organizationSlug: string, projectSlug: string): Promise<ApiScopeApiDto>;
 
-    deleteScope(id: number): Promise<void>;
+    deleteScope(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
 
-    getScopeProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiScopePropertiesApiDto>;
+    getScopeProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiScopePropertiesApiDto>;
 
-    postProperty(id: number, apiScopePropertyApi: ApiScopePropertyApiDto): Promise<ApiScopePropertyApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, apiScopePropertyApi: ApiScopePropertyApiDto): Promise<ApiScopePropertyApiDto>;
 
-    getProperty(propertyId: number): Promise<ApiScopePropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ApiScopePropertyApiDto>;
 
-    deleteProperty(propertyId: number): Promise<void>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 }
 
 export class ApiScopesClient extends WebApiClientBase implements IApiScopesClient {
@@ -893,8 +983,14 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         this.baseUrl = baseUrl ?? "";
     }
 
-    getScopes(search: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ApiScopesApiDto> {
-        let url_ = this.baseUrl + "/api/ApiScopes?";
+    getScopes(search: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiScopesApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (search !== undefined && search !== null)
             url_ += "search=" + encodeURIComponent("" + search) + "&";
         if (page === null)
@@ -947,8 +1043,14 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         return Promise.resolve<ApiScopesApiDto>(null as any);
     }
 
-    postScope(apiScopeApi: ApiScopeApiDto): Promise<ApiScopeApiDto> {
-        let url_ = this.baseUrl + "/api/ApiScopes";
+    postScope(organizationSlug: string, projectSlug: string, apiScopeApi: ApiScopeApiDto): Promise<ApiScopeApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(apiScopeApi);
@@ -1002,8 +1104,14 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         return Promise.resolve<ApiScopeApiDto>(null as any);
     }
 
-    putScope(apiScopeApi: ApiScopeApiDto): Promise<void> {
-        let url_ = this.baseUrl + "/api/ApiScopes";
+    putScope(organizationSlug: string, projectSlug: string, apiScopeApi: ApiScopeApiDto): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(apiScopeApi);
@@ -1060,8 +1168,14 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         return Promise.resolve<void>(null as any);
     }
 
-    canInsertApiScope(id: number | undefined, name: string | null | undefined): Promise<boolean> {
-        let url_ = this.baseUrl + "/api/ApiScopes/CanInsertApiScope?";
+    canInsertApiScope(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes/CanInsertApiScope?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -1111,8 +1225,14 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         return Promise.resolve<boolean>(null as any);
     }
 
-    canInsertApiScopeProperty(id: number | undefined, key: string | null | undefined): Promise<boolean> {
-        let url_ = this.baseUrl + "/api/ApiScopes/CanInsertApiScopeProperty?";
+    canInsertApiScopeProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes/CanInsertApiScopeProperty?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -1162,11 +1282,17 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         return Promise.resolve<boolean>(null as any);
     }
 
-    getScope(id: number): Promise<ApiScopeApiDto> {
-        let url_ = this.baseUrl + "/api/ApiScopes/{id}";
+    getScope(id: number, organizationSlug: string, projectSlug: string): Promise<ApiScopeApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -1209,11 +1335,17 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         return Promise.resolve<ApiScopeApiDto>(null as any);
     }
 
-    deleteScope(id: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/ApiScopes/{id}";
+    deleteScope(id: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -1259,11 +1391,17 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         return Promise.resolve<void>(null as any);
     }
 
-    getScopeProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ApiScopePropertiesApiDto> {
-        let url_ = this.baseUrl + "/api/ApiScopes/{id}/Properties?";
+    getScopeProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ApiScopePropertiesApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes/{id}/Properties?";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
         else if (page !== undefined)
@@ -1314,11 +1452,17 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         return Promise.resolve<ApiScopePropertiesApiDto>(null as any);
     }
 
-    postProperty(id: number, apiScopePropertyApi: ApiScopePropertyApiDto): Promise<ApiScopePropertyApiDto> {
-        let url_ = this.baseUrl + "/api/ApiScopes/{id}/Properties";
+    postProperty(id: number, organizationSlug: string, projectSlug: string, apiScopePropertyApi: ApiScopePropertyApiDto): Promise<ApiScopePropertyApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes/{id}/Properties";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(apiScopePropertyApi);
@@ -1372,11 +1516,17 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         return Promise.resolve<ApiScopePropertyApiDto>(null as any);
     }
 
-    getProperty(propertyId: number): Promise<ApiScopePropertyApiDto> {
-        let url_ = this.baseUrl + "/api/ApiScopes/Properties/{propertyId}";
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ApiScopePropertyApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes/Properties/{propertyId}";
         if (propertyId === undefined || propertyId === null)
             throw new globalThis.Error("The parameter 'propertyId' must be defined.");
         url_ = url_.replace("{propertyId}", encodeURIComponent("" + propertyId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -1419,11 +1569,17 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
         return Promise.resolve<ApiScopePropertyApiDto>(null as any);
     }
 
-    deleteProperty(propertyId: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/ApiScopes/Properties/{propertyId}";
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ApiScopes/Properties/{propertyId}";
         if (propertyId === undefined || propertyId === null)
             throw new globalThis.Error("The parameter 'propertyId' must be defined.");
         url_ = url_.replace("{propertyId}", encodeURIComponent("" + propertyId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -1470,67 +1626,120 @@ export class ApiScopesClient extends WebApiClientBase implements IApiScopesClien
     }
 }
 
+export interface IBrandingClient {
+
+    get(): Promise<BrandingConfiguration>;
+}
+
+export class BrandingClient extends WebApiClientBase implements IBrandingClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        super();
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    get(): Promise<BrandingConfiguration> {
+        let url_ = this.baseUrl + "/api/Branding";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processGet(_response);
+        });
+    }
+
+    protected processGet(response: Response): Promise<BrandingConfiguration> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = BrandingConfiguration.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<BrandingConfiguration>(null as any);
+    }
+}
+
 export interface IClientsClient {
 
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ClientsApiDto>;
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientsApiDto>;
 
-    post(client: ClientApiDto): Promise<ClientApiDto>;
+    post(organizationSlug: string, projectSlug: string, client: ClientApiDto): Promise<ClientApiDto>;
 
-    put(client: ClientApiDto): Promise<void>;
+    put(organizationSlug: string, projectSlug: string, client: ClientApiDto): Promise<void>;
 
-    get2(id: number): Promise<ClientApiDto>;
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<ClientApiDto>;
 
-    delete(id: number): Promise<void>;
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
 
-    getAccessTokenTypes(): Promise<SelectItemDto[]>;
+    getAccessTokenTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
 
-    getTokenExpirations(): Promise<SelectItemDto[]>;
+    getTokenExpirations(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
 
-    getTokenUsage(): Promise<SelectItemDto[]>;
+    getTokenUsage(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
 
-    getProtocolTypes(): Promise<SelectItemDto[]>;
+    getProtocolTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
 
-    getDPoPValidationModes(): Promise<SelectItemDto[]>;
+    getDPoPValidationModes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
 
-    getScopes(scope: string | null | undefined, limit: number | undefined, excludeIdentityResources: boolean | undefined, excludeApiScopes: boolean | undefined): Promise<string[]>;
+    getScopes(scope: string | null | undefined, limit: number | undefined, excludeIdentityResources: boolean | undefined, excludeApiScopes: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<string[]>;
 
-    getGrantTypes(grant: string | null | undefined, includeObsoleteGrants: boolean | undefined, limit: number | undefined): Promise<SelectItemDto[]>;
+    getGrantTypes(grant: string | null | undefined, includeObsoleteGrants: boolean | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
 
-    getHashTypes(): Promise<SelectItemDto[]>;
+    getHashTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
 
-    getSecretTypes(): Promise<SelectItemDto[]>;
+    getSecretTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]>;
 
-    getStandardClaims(claim: string | null | undefined, limit: number | undefined): Promise<string[]>;
+    getStandardClaims(claim: string | null | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<string[]>;
 
-    getSigningAlgorithms(algorithm: string | null | undefined, limit: number | undefined): Promise<string[]>;
+    getSigningAlgorithms(algorithm: string | null | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<string[]>;
 
-    canInsertClient(id: number | undefined, clientId: string | null | undefined, isCloned: boolean | undefined): Promise<boolean>;
+    canInsertClient(id: number | undefined, clientId: string | null | undefined, isCloned: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
 
-    postClientClone(client: ClientCloneApiDto): Promise<ClientApiDto>;
+    postClientClone(organizationSlug: string, projectSlug: string, client: ClientCloneApiDto): Promise<ClientApiDto>;
 
-    getSecrets(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientSecretsApiDto>;
+    getSecrets(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientSecretsApiDto>;
 
-    postSecret(id: number, clientSecretApi: ClientSecretApiDto): Promise<ClientSecretApiDto>;
+    postSecret(id: number, organizationSlug: string, projectSlug: string, clientSecretApi: ClientSecretApiDto): Promise<ClientSecretApiDto>;
 
-    getSecret(secretId: number): Promise<ClientSecretApiDto>;
+    getSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<ClientSecretApiDto>;
 
-    deleteSecret(secretId: number): Promise<void>;
+    deleteSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientPropertiesApiDto>;
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientPropertiesApiDto>;
 
-    postProperty(id: number, clientPropertyApi: ClientPropertyApiDto): Promise<ClientPropertyApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, clientPropertyApi: ClientPropertyApiDto): Promise<ClientPropertyApiDto>;
 
-    getProperty(propertyId: number): Promise<ClientPropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ClientPropertyApiDto>;
 
-    deleteProperty(propertyId: number): Promise<void>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 
-    getClaims(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientClaimsApiDto>;
+    getClaims(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientClaimsApiDto>;
 
-    postClaim(id: number, clientClaimApiDto: ClientClaimApiDto): Promise<ClientClaimApiDto>;
+    postClaim(id: number, organizationSlug: string, projectSlug: string, clientClaimApiDto: ClientClaimApiDto): Promise<ClientClaimApiDto>;
 
-    getClaim(claimId: number): Promise<ClientClaimApiDto>;
+    getClaim(claimId: number, organizationSlug: string, projectSlug: string): Promise<ClientClaimApiDto>;
 
-    deleteClaim(claimId: number): Promise<void>;
+    deleteClaim(claimId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 }
 
 export class ClientsClient extends WebApiClientBase implements IClientsClient {
@@ -1544,8 +1753,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         this.baseUrl = baseUrl ?? "";
     }
 
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<ClientsApiDto> {
-        let url_ = this.baseUrl + "/api/Clients?";
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientsApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (searchText !== undefined && searchText !== null)
             url_ += "searchText=" + encodeURIComponent("" + searchText) + "&";
         if (page === null)
@@ -1598,8 +1813,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientsApiDto>(null as any);
     }
 
-    post(client: ClientApiDto): Promise<ClientApiDto> {
-        let url_ = this.baseUrl + "/api/Clients";
+    post(organizationSlug: string, projectSlug: string, client: ClientApiDto): Promise<ClientApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(client);
@@ -1653,8 +1874,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientApiDto>(null as any);
     }
 
-    put(client: ClientApiDto): Promise<void> {
-        let url_ = this.baseUrl + "/api/Clients";
+    put(organizationSlug: string, projectSlug: string, client: ClientApiDto): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(client);
@@ -1711,11 +1938,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<void>(null as any);
     }
 
-    get2(id: number): Promise<ClientApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/{id}";
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<ClientApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -1758,11 +1991,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientApiDto>(null as any);
     }
 
-    delete(id: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/Clients/{id}";
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -1808,8 +2047,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<void>(null as any);
     }
 
-    getAccessTokenTypes(): Promise<SelectItemDto[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetAccessTokenTypes";
+    getAccessTokenTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetAccessTokenTypes";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -1859,8 +2104,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<SelectItemDto[]>(null as any);
     }
 
-    getTokenExpirations(): Promise<SelectItemDto[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetTokenExpirations";
+    getTokenExpirations(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetTokenExpirations";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -1910,8 +2161,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<SelectItemDto[]>(null as any);
     }
 
-    getTokenUsage(): Promise<SelectItemDto[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetTokenUsage";
+    getTokenUsage(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetTokenUsage";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -1961,8 +2218,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<SelectItemDto[]>(null as any);
     }
 
-    getProtocolTypes(): Promise<SelectItemDto[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetProtocolTypes";
+    getProtocolTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetProtocolTypes";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -2012,8 +2275,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<SelectItemDto[]>(null as any);
     }
 
-    getDPoPValidationModes(): Promise<SelectItemDto[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetDPoPValidationModes";
+    getDPoPValidationModes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetDPoPValidationModes";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -2063,8 +2332,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<SelectItemDto[]>(null as any);
     }
 
-    getScopes(scope: string | null | undefined, limit: number | undefined, excludeIdentityResources: boolean | undefined, excludeApiScopes: boolean | undefined): Promise<string[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetScopes?";
+    getScopes(scope: string | null | undefined, limit: number | undefined, excludeIdentityResources: boolean | undefined, excludeApiScopes: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<string[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetScopes?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (scope !== undefined && scope !== null)
             url_ += "scope=" + encodeURIComponent("" + scope) + "&";
         if (limit === null)
@@ -2128,8 +2403,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<string[]>(null as any);
     }
 
-    getGrantTypes(grant: string | null | undefined, includeObsoleteGrants: boolean | undefined, limit: number | undefined): Promise<SelectItemDto[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetGrantTypes?";
+    getGrantTypes(grant: string | null | undefined, includeObsoleteGrants: boolean | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetGrantTypes?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (grant !== undefined && grant !== null)
             url_ += "grant=" + encodeURIComponent("" + grant) + "&";
         if (includeObsoleteGrants === null)
@@ -2189,8 +2470,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<SelectItemDto[]>(null as any);
     }
 
-    getHashTypes(): Promise<SelectItemDto[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetHashTypes";
+    getHashTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetHashTypes";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -2240,8 +2527,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<SelectItemDto[]>(null as any);
     }
 
-    getSecretTypes(): Promise<SelectItemDto[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetSecretTypes";
+    getSecretTypes(organizationSlug: string, projectSlug: string): Promise<SelectItemDto[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetSecretTypes";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -2291,8 +2584,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<SelectItemDto[]>(null as any);
     }
 
-    getStandardClaims(claim: string | null | undefined, limit: number | undefined): Promise<string[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetStandardClaims?";
+    getStandardClaims(claim: string | null | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<string[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetStandardClaims?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (claim !== undefined && claim !== null)
             url_ += "claim=" + encodeURIComponent("" + claim) + "&";
         if (limit === null)
@@ -2348,8 +2647,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<string[]>(null as any);
     }
 
-    getSigningAlgorithms(algorithm: string | null | undefined, limit: number | undefined): Promise<string[]> {
-        let url_ = this.baseUrl + "/api/Clients/GetSigningAlgorithms?";
+    getSigningAlgorithms(algorithm: string | null | undefined, limit: number | undefined, organizationSlug: string, projectSlug: string): Promise<string[]> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/GetSigningAlgorithms?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (algorithm !== undefined && algorithm !== null)
             url_ += "algorithm=" + encodeURIComponent("" + algorithm) + "&";
         if (limit === null)
@@ -2405,8 +2710,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<string[]>(null as any);
     }
 
-    canInsertClient(id: number | undefined, clientId: string | null | undefined, isCloned: boolean | undefined): Promise<boolean> {
-        let url_ = this.baseUrl + "/api/Clients/CanInsertClient?";
+    canInsertClient(id: number | undefined, clientId: string | null | undefined, isCloned: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<boolean> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/CanInsertClient?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -2460,8 +2771,14 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<boolean>(null as any);
     }
 
-    postClientClone(client: ClientCloneApiDto): Promise<ClientApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/Clone";
+    postClientClone(organizationSlug: string, projectSlug: string, client: ClientCloneApiDto): Promise<ClientApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/Clone";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(client);
@@ -2515,11 +2832,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientApiDto>(null as any);
     }
 
-    getSecrets(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientSecretsApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/{id}/Secrets?";
+    getSecrets(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientSecretsApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/{id}/Secrets?";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
         else if (page !== undefined)
@@ -2570,11 +2893,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientSecretsApiDto>(null as any);
     }
 
-    postSecret(id: number, clientSecretApi: ClientSecretApiDto): Promise<ClientSecretApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/{id}/Secrets";
+    postSecret(id: number, organizationSlug: string, projectSlug: string, clientSecretApi: ClientSecretApiDto): Promise<ClientSecretApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/{id}/Secrets";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(clientSecretApi);
@@ -2628,11 +2957,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientSecretApiDto>(null as any);
     }
 
-    getSecret(secretId: number): Promise<ClientSecretApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/Secrets/{secretId}";
+    getSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<ClientSecretApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/Secrets/{secretId}";
         if (secretId === undefined || secretId === null)
             throw new globalThis.Error("The parameter 'secretId' must be defined.");
         url_ = url_.replace("{secretId}", encodeURIComponent("" + secretId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -2675,11 +3010,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientSecretApiDto>(null as any);
     }
 
-    deleteSecret(secretId: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/Clients/Secrets/{secretId}";
+    deleteSecret(secretId: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/Secrets/{secretId}";
         if (secretId === undefined || secretId === null)
             throw new globalThis.Error("The parameter 'secretId' must be defined.");
         url_ = url_.replace("{secretId}", encodeURIComponent("" + secretId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -2725,11 +3066,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<void>(null as any);
     }
 
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientPropertiesApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/{id}/Properties?";
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientPropertiesApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/{id}/Properties?";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
         else if (page !== undefined)
@@ -2780,11 +3127,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientPropertiesApiDto>(null as any);
     }
 
-    postProperty(id: number, clientPropertyApi: ClientPropertyApiDto): Promise<ClientPropertyApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/{id}/Properties";
+    postProperty(id: number, organizationSlug: string, projectSlug: string, clientPropertyApi: ClientPropertyApiDto): Promise<ClientPropertyApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/{id}/Properties";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(clientPropertyApi);
@@ -2838,11 +3191,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientPropertyApiDto>(null as any);
     }
 
-    getProperty(propertyId: number): Promise<ClientPropertyApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/Properties/{propertyId}";
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<ClientPropertyApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/Properties/{propertyId}";
         if (propertyId === undefined || propertyId === null)
             throw new globalThis.Error("The parameter 'propertyId' must be defined.");
         url_ = url_.replace("{propertyId}", encodeURIComponent("" + propertyId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -2885,11 +3244,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientPropertyApiDto>(null as any);
     }
 
-    deleteProperty(propertyId: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/Clients/Properties/{propertyId}";
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/Properties/{propertyId}";
         if (propertyId === undefined || propertyId === null)
             throw new globalThis.Error("The parameter 'propertyId' must be defined.");
         url_ = url_.replace("{propertyId}", encodeURIComponent("" + propertyId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -2935,11 +3300,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<void>(null as any);
     }
 
-    getClaims(id: number, page: number | undefined, pageSize: number | undefined): Promise<ClientClaimsApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/{id}/Claims?";
+    getClaims(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<ClientClaimsApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/{id}/Claims?";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
         else if (page !== undefined)
@@ -2990,11 +3361,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientClaimsApiDto>(null as any);
     }
 
-    postClaim(id: number, clientClaimApiDto: ClientClaimApiDto): Promise<ClientClaimApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/{id}/Claims";
+    postClaim(id: number, organizationSlug: string, projectSlug: string, clientClaimApiDto: ClientClaimApiDto): Promise<ClientClaimApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/{id}/Claims";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(clientClaimApiDto);
@@ -3048,11 +3425,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientClaimApiDto>(null as any);
     }
 
-    getClaim(claimId: number): Promise<ClientClaimApiDto> {
-        let url_ = this.baseUrl + "/api/Clients/Claims/{claimId}";
+    getClaim(claimId: number, organizationSlug: string, projectSlug: string): Promise<ClientClaimApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/Claims/{claimId}";
         if (claimId === undefined || claimId === null)
             throw new globalThis.Error("The parameter 'claimId' must be defined.");
         url_ = url_.replace("{claimId}", encodeURIComponent("" + claimId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -3095,11 +3478,17 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
         return Promise.resolve<ClientClaimApiDto>(null as any);
     }
 
-    deleteClaim(claimId: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/Clients/Claims/{claimId}";
+    deleteClaim(claimId: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Clients/Claims/{claimId}";
         if (claimId === undefined || claimId === null)
             throw new globalThis.Error("The parameter 'claimId' must be defined.");
         url_ = url_.replace("{claimId}", encodeURIComponent("" + claimId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -3148,9 +3537,9 @@ export class ClientsClient extends WebApiClientBase implements IClientsClient {
 
 export interface IConfigurationIssuesClient {
 
-    get(searchTerm: string | null | undefined, resourceType: ConfigurationResourceType | null | undefined, issueType: ConfigurationIssueTypeView | null | undefined, pageIndex: number | undefined, pageSize: number | undefined, skipPagination: boolean | undefined): Promise<ConfigurationIssuesPagedDto>;
+    get(searchTerm: string | null | undefined, resourceType: ConfigurationResourceType | null | undefined, issueType: ConfigurationIssueTypeView | null | undefined, pageIndex: number | undefined, pageSize: number | undefined, skipPagination: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<ConfigurationIssuesPagedDto>;
 
-    getSummary(): Promise<ConfigurationIssueSummaryDto>;
+    getSummary(organizationSlug: string, projectSlug: string): Promise<ConfigurationIssueSummaryDto>;
 }
 
 export class ConfigurationIssuesClient extends WebApiClientBase implements IConfigurationIssuesClient {
@@ -3164,8 +3553,14 @@ export class ConfigurationIssuesClient extends WebApiClientBase implements IConf
         this.baseUrl = baseUrl ?? "";
     }
 
-    get(searchTerm: string | null | undefined, resourceType: ConfigurationResourceType | null | undefined, issueType: ConfigurationIssueTypeView | null | undefined, pageIndex: number | undefined, pageSize: number | undefined, skipPagination: boolean | undefined): Promise<ConfigurationIssuesPagedDto> {
-        let url_ = this.baseUrl + "/api/ConfigurationIssues?";
+    get(searchTerm: string | null | undefined, resourceType: ConfigurationResourceType | null | undefined, issueType: ConfigurationIssueTypeView | null | undefined, pageIndex: number | undefined, pageSize: number | undefined, skipPagination: boolean | undefined, organizationSlug: string, projectSlug: string): Promise<ConfigurationIssuesPagedDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ConfigurationIssues?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (searchTerm !== undefined && searchTerm !== null)
             url_ += "SearchTerm=" + encodeURIComponent("" + searchTerm) + "&";
         if (resourceType !== undefined && resourceType !== null)
@@ -3226,8 +3621,14 @@ export class ConfigurationIssuesClient extends WebApiClientBase implements IConf
         return Promise.resolve<ConfigurationIssuesPagedDto>(null as any);
     }
 
-    getSummary(): Promise<ConfigurationIssueSummaryDto> {
-        let url_ = this.baseUrl + "/api/ConfigurationIssues/GetSummary";
+    getSummary(organizationSlug: string, projectSlug: string): Promise<ConfigurationIssueSummaryDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/ConfigurationIssues/GetSummary";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -3712,9 +4113,9 @@ export class ConfigurationRulesClient extends WebApiClientBase implements IConfi
 
 export interface IDashboardClient {
 
-    getDashboardIdentityServer(auditLogsLastNumberOfDays: number | undefined): Promise<DashboardDto>;
+    getDashboardIdentityServer(auditLogsLastNumberOfDays: number | undefined, organizationSlug: string, projectSlug: string): Promise<DashboardDto>;
 
-    getDashboardIdentity(): Promise<DashboardIdentityDto>;
+    getDashboardIdentity(organizationSlug: string, projectSlug: string): Promise<DashboardIdentityDto>;
 }
 
 export class DashboardClient extends WebApiClientBase implements IDashboardClient {
@@ -3728,8 +4129,14 @@ export class DashboardClient extends WebApiClientBase implements IDashboardClien
         this.baseUrl = baseUrl ?? "";
     }
 
-    getDashboardIdentityServer(auditLogsLastNumberOfDays: number | undefined): Promise<DashboardDto> {
-        let url_ = this.baseUrl + "/api/Dashboard/GetDashboardIdentityServer?";
+    getDashboardIdentityServer(auditLogsLastNumberOfDays: number | undefined, organizationSlug: string, projectSlug: string): Promise<DashboardDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Dashboard/GetDashboardIdentityServer?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (auditLogsLastNumberOfDays === null)
             throw new globalThis.Error("The parameter 'auditLogsLastNumberOfDays' cannot be null.");
         else if (auditLogsLastNumberOfDays !== undefined)
@@ -3776,8 +4183,14 @@ export class DashboardClient extends WebApiClientBase implements IDashboardClien
         return Promise.resolve<DashboardDto>(null as any);
     }
 
-    getDashboardIdentity(): Promise<DashboardIdentityDto> {
-        let url_ = this.baseUrl + "/api/Dashboard/GetDashboardIdentity";
+    getDashboardIdentity(organizationSlug: string, projectSlug: string): Promise<DashboardIdentityDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/Dashboard/GetDashboardIdentity";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -4165,27 +4578,27 @@ export class IdentityProvidersClient extends WebApiClientBase implements IIdenti
 
 export interface IIdentityResourcesClient {
 
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<IdentityResourcesApiDto>;
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<IdentityResourcesApiDto>;
 
-    post(identityResourceApi: IdentityResourceApiDto): Promise<IdentityResourceApiDto>;
+    post(organizationSlug: string, projectSlug: string, identityResourceApi: IdentityResourceApiDto): Promise<IdentityResourceApiDto>;
 
-    put(identityResourceApi: IdentityResourceApiDto): Promise<void>;
+    put(organizationSlug: string, projectSlug: string, identityResourceApi: IdentityResourceApiDto): Promise<void>;
 
-    get2(id: number): Promise<IdentityResourceApiDto>;
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<IdentityResourceApiDto>;
 
-    delete(id: number): Promise<void>;
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void>;
 
-    canInsertIdentityResource(id: number | undefined, name: string | null | undefined): Promise<boolean>;
+    canInsertIdentityResource(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
 
-    canInsertIdentityResourceProperty(id: number | undefined, key: string | null | undefined): Promise<boolean>;
+    canInsertIdentityResourceProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean>;
 
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<IdentityResourcePropertiesApiDto>;
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<IdentityResourcePropertiesApiDto>;
 
-    postProperty(id: number, identityResourcePropertyApi: IdentityResourcePropertyApiDto): Promise<IdentityResourcePropertyApiDto>;
+    postProperty(id: number, organizationSlug: string, projectSlug: string, identityResourcePropertyApi: IdentityResourcePropertyApiDto): Promise<IdentityResourcePropertyApiDto>;
 
-    getProperty(propertyId: number): Promise<IdentityResourcePropertyApiDto>;
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<IdentityResourcePropertyApiDto>;
 
-    deleteProperty(propertyId: number): Promise<void>;
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void>;
 }
 
 export class IdentityResourcesClient extends WebApiClientBase implements IIdentityResourcesClient {
@@ -4199,8 +4612,14 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         this.baseUrl = baseUrl ?? "";
     }
 
-    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<IdentityResourcesApiDto> {
-        let url_ = this.baseUrl + "/api/IdentityResources?";
+    get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<IdentityResourcesApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (searchText !== undefined && searchText !== null)
             url_ += "searchText=" + encodeURIComponent("" + searchText) + "&";
         if (page === null)
@@ -4253,8 +4672,14 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         return Promise.resolve<IdentityResourcesApiDto>(null as any);
     }
 
-    post(identityResourceApi: IdentityResourceApiDto): Promise<IdentityResourceApiDto> {
-        let url_ = this.baseUrl + "/api/IdentityResources";
+    post(organizationSlug: string, projectSlug: string, identityResourceApi: IdentityResourceApiDto): Promise<IdentityResourceApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(identityResourceApi);
@@ -4308,8 +4733,14 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         return Promise.resolve<IdentityResourceApiDto>(null as any);
     }
 
-    put(identityResourceApi: IdentityResourceApiDto): Promise<void> {
-        let url_ = this.baseUrl + "/api/IdentityResources";
+    put(organizationSlug: string, projectSlug: string, identityResourceApi: IdentityResourceApiDto): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(identityResourceApi);
@@ -4366,11 +4797,17 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         return Promise.resolve<void>(null as any);
     }
 
-    get2(id: number): Promise<IdentityResourceApiDto> {
-        let url_ = this.baseUrl + "/api/IdentityResources/{id}";
+    get2(id: number, organizationSlug: string, projectSlug: string): Promise<IdentityResourceApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -4413,11 +4850,17 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         return Promise.resolve<IdentityResourceApiDto>(null as any);
     }
 
-    delete(id: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/IdentityResources/{id}";
+    delete(id: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -4463,8 +4906,14 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         return Promise.resolve<void>(null as any);
     }
 
-    canInsertIdentityResource(id: number | undefined, name: string | null | undefined): Promise<boolean> {
-        let url_ = this.baseUrl + "/api/IdentityResources/CanInsertIdentityResource?";
+    canInsertIdentityResource(id: number | undefined, name: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources/CanInsertIdentityResource?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -4514,8 +4963,14 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         return Promise.resolve<boolean>(null as any);
     }
 
-    canInsertIdentityResourceProperty(id: number | undefined, key: string | null | undefined): Promise<boolean> {
-        let url_ = this.baseUrl + "/api/IdentityResources/CanInsertIdentityResourceProperty?";
+    canInsertIdentityResourceProperty(id: number | undefined, key: string | null | undefined, organizationSlug: string, projectSlug: string): Promise<boolean> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources/CanInsertIdentityResourceProperty?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (id === null)
             throw new globalThis.Error("The parameter 'id' cannot be null.");
         else if (id !== undefined)
@@ -4565,11 +5020,17 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         return Promise.resolve<boolean>(null as any);
     }
 
-    getProperties(id: number, page: number | undefined, pageSize: number | undefined): Promise<IdentityResourcePropertiesApiDto> {
-        let url_ = this.baseUrl + "/api/IdentityResources/{id}/Properties?";
+    getProperties(id: number, page: number | undefined, pageSize: number | undefined, organizationSlug: string, projectSlug: string): Promise<IdentityResourcePropertiesApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources/{id}/Properties?";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         if (page === null)
             throw new globalThis.Error("The parameter 'page' cannot be null.");
         else if (page !== undefined)
@@ -4620,11 +5081,17 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         return Promise.resolve<IdentityResourcePropertiesApiDto>(null as any);
     }
 
-    postProperty(id: number, identityResourcePropertyApi: IdentityResourcePropertyApiDto): Promise<IdentityResourcePropertyApiDto> {
-        let url_ = this.baseUrl + "/api/IdentityResources/{id}/Properties";
+    postProperty(id: number, organizationSlug: string, projectSlug: string, identityResourcePropertyApi: IdentityResourcePropertyApiDto): Promise<IdentityResourcePropertyApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources/{id}/Properties";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
         url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         const content_ = JSON.stringify(identityResourcePropertyApi);
@@ -4678,11 +5145,17 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         return Promise.resolve<IdentityResourcePropertyApiDto>(null as any);
     }
 
-    getProperty(propertyId: number): Promise<IdentityResourcePropertyApiDto> {
-        let url_ = this.baseUrl + "/api/IdentityResources/Properties/{propertyId}";
+    getProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<IdentityResourcePropertyApiDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources/Properties/{propertyId}";
         if (propertyId === undefined || propertyId === null)
             throw new globalThis.Error("The parameter 'propertyId' must be defined.");
         url_ = url_.replace("{propertyId}", encodeURIComponent("" + propertyId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -4725,11 +5198,17 @@ export class IdentityResourcesClient extends WebApiClientBase implements IIdenti
         return Promise.resolve<IdentityResourcePropertyApiDto>(null as any);
     }
 
-    deleteProperty(propertyId: number): Promise<void> {
-        let url_ = this.baseUrl + "/api/IdentityResources/Properties/{propertyId}";
+    deleteProperty(propertyId: number, organizationSlug: string, projectSlug: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/p/{projectSlug}/IdentityResources/Properties/{propertyId}";
         if (propertyId === undefined || propertyId === null)
             throw new globalThis.Error("The parameter 'propertyId' must be defined.");
         url_ = url_.replace("{propertyId}", encodeURIComponent("" + propertyId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
         url_ = url_.replace(/[?&]$/, "");
 
         let options_: RequestInit = {
@@ -5136,6 +5615,627 @@ export class LogsClient extends WebApiClientBase implements ILogsClient {
     }
 }
 
+export interface IMembersClient {
+
+    get(page: number | undefined, pageSize: number | undefined, organizationSlug: string): Promise<OrganizationMembersDto>;
+
+    put(organizationSlug: string, request: UpdateMemberRoleApiDto): Promise<FileResponse>;
+
+    delete(targetUserId: string, organizationSlug: string): Promise<FileResponse>;
+
+    createInvitation(organizationSlug: string, invitation: OrganizationInvitationDto): Promise<OrganizationInvitationCreatedDto>;
+
+    revokeInvitation(invitationId: string, organizationSlug: string): Promise<FileResponse>;
+}
+
+export class MembersClient extends WebApiClientBase implements IMembersClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        super();
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    get(page: number | undefined, pageSize: number | undefined, organizationSlug: string): Promise<OrganizationMembersDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/Members?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processGet(_response);
+        });
+    }
+
+    protected processGet(response: Response): Promise<OrganizationMembersDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = OrganizationMembersDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<OrganizationMembersDto>(null as any);
+    }
+
+    put(organizationSlug: string, request: UpdateMemberRoleApiDto): Promise<FileResponse> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/Members";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processPut(_response);
+        });
+    }
+
+    protected processPut(response: Response): Promise<FileResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return response.blob().then(blob => { return { fileName: fileName, data: blob, status: status, headers: _headers }; });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<FileResponse>(null as any);
+    }
+
+    delete(targetUserId: string, organizationSlug: string): Promise<FileResponse> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/Members/{targetUserId}";
+        if (targetUserId === undefined || targetUserId === null)
+            throw new globalThis.Error("The parameter 'targetUserId' must be defined.");
+        url_ = url_.replace("{targetUserId}", encodeURIComponent("" + targetUserId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+                "Accept": "application/octet-stream"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processDelete(_response);
+        });
+    }
+
+    protected processDelete(response: Response): Promise<FileResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return response.blob().then(blob => { return { fileName: fileName, data: blob, status: status, headers: _headers }; });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<FileResponse>(null as any);
+    }
+
+    createInvitation(organizationSlug: string, invitation: OrganizationInvitationDto): Promise<OrganizationInvitationCreatedDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/Members/invitations";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(invitation);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processCreateInvitation(_response);
+        });
+    }
+
+    protected processCreateInvitation(response: Response): Promise<OrganizationInvitationCreatedDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = OrganizationInvitationCreatedDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<OrganizationInvitationCreatedDto>(null as any);
+    }
+
+    revokeInvitation(invitationId: string, organizationSlug: string): Promise<FileResponse> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/Members/invitations/{invitationId}";
+        if (invitationId === undefined || invitationId === null)
+            throw new globalThis.Error("The parameter 'invitationId' must be defined.");
+        url_ = url_.replace("{invitationId}", encodeURIComponent("" + invitationId));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+                "Accept": "application/octet-stream"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processRevokeInvitation(_response);
+        });
+    }
+
+    protected processRevokeInvitation(response: Response): Promise<FileResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return response.blob().then(blob => { return { fileName: fileName, data: blob, status: status, headers: _headers }; });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<FileResponse>(null as any);
+    }
+}
+
+export interface IOrganizationsClient {
+
+    get(search: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<OrganizationsDto>;
+
+    post(organization: OrganizationDto): Promise<OrganizationDto>;
+
+    put(organization: OrganizationDto): Promise<FileResponse>;
+
+    get2(organizationSlug: string): Promise<OrganizationDto>;
+
+    delete(id: string): Promise<FileResponse>;
+
+    acceptInvitation(request: AcceptInvitationApiDto): Promise<OrganizationDto>;
+}
+
+export class OrganizationsClient extends WebApiClientBase implements IOrganizationsClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        super();
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    get(search: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<OrganizationsDto> {
+        let url_ = this.baseUrl + "/api/Organizations?";
+        if (search !== undefined && search !== null)
+            url_ += "search=" + encodeURIComponent("" + search) + "&";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processGet(_response);
+        });
+    }
+
+    protected processGet(response: Response): Promise<OrganizationsDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = OrganizationsDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<OrganizationsDto>(null as any);
+    }
+
+    post(organization: OrganizationDto): Promise<OrganizationDto> {
+        let url_ = this.baseUrl + "/api/Organizations";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(organization);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processPost(_response);
+        });
+    }
+
+    protected processPost(response: Response): Promise<OrganizationDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = OrganizationDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<OrganizationDto>(null as any);
+    }
+
+    put(organization: OrganizationDto): Promise<FileResponse> {
+        let url_ = this.baseUrl + "/api/Organizations";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(organization);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processPut(_response);
+        });
+    }
+
+    protected processPut(response: Response): Promise<FileResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return response.blob().then(blob => { return { fileName: fileName, data: blob, status: status, headers: _headers }; });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<FileResponse>(null as any);
+    }
+
+    get2(organizationSlug: string): Promise<OrganizationDto> {
+        let url_ = this.baseUrl + "/api/Organizations/{organizationSlug}";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processGet2(_response);
+        });
+    }
+
+    protected processGet2(response: Response): Promise<OrganizationDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = OrganizationDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<OrganizationDto>(null as any);
+    }
+
+    delete(id: string): Promise<FileResponse> {
+        let url_ = this.baseUrl + "/api/Organizations/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+                "Accept": "application/octet-stream"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processDelete(_response);
+        });
+    }
+
+    protected processDelete(response: Response): Promise<FileResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return response.blob().then(blob => { return { fileName: fileName, data: blob, status: status, headers: _headers }; });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<FileResponse>(null as any);
+    }
+
+    acceptInvitation(request: AcceptInvitationApiDto): Promise<OrganizationDto> {
+        let url_ = this.baseUrl + "/api/Organizations/accept-invitation";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(request);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processAcceptInvitation(_response);
+        });
+    }
+
+    protected processAcceptInvitation(response: Response): Promise<OrganizationDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = OrganizationDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<OrganizationDto>(null as any);
+    }
+}
+
 export interface IPersistedGrantsClient {
 
     get(searchText: string | null | undefined, page: number | undefined, pageSize: number | undefined): Promise<PersistedGrantSubjectsApiDto>;
@@ -5414,6 +6514,298 @@ export class PersistedGrantsClient extends WebApiClientBase implements IPersiste
             });
         }
         return Promise.resolve<void>(null as any);
+    }
+}
+
+export interface IProjectsClient {
+
+    get(search: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string): Promise<ProjectsDto>;
+
+    post(organizationSlug: string, project: ProjectDto): Promise<ProjectDto>;
+
+    put(organizationSlug: string, project: ProjectDto): Promise<FileResponse>;
+
+    get2(projectSlug: string, organizationSlug: string): Promise<ProjectDto>;
+
+    delete(id: string, organizationSlug: string): Promise<FileResponse>;
+}
+
+export class ProjectsClient extends WebApiClientBase implements IProjectsClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        super();
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    get(search: string | null | undefined, page: number | undefined, pageSize: number | undefined, organizationSlug: string): Promise<ProjectsDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/Projects?";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        if (search !== undefined && search !== null)
+            url_ += "search=" + encodeURIComponent("" + search) + "&";
+        if (page === null)
+            throw new globalThis.Error("The parameter 'page' cannot be null.");
+        else if (page !== undefined)
+            url_ += "page=" + encodeURIComponent("" + page) + "&";
+        if (pageSize === null)
+            throw new globalThis.Error("The parameter 'pageSize' cannot be null.");
+        else if (pageSize !== undefined)
+            url_ += "pageSize=" + encodeURIComponent("" + pageSize) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processGet(_response);
+        });
+    }
+
+    protected processGet(response: Response): Promise<ProjectsDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ProjectsDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ProjectsDto>(null as any);
+    }
+
+    post(organizationSlug: string, project: ProjectDto): Promise<ProjectDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/Projects";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(project);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processPost(_response);
+        });
+    }
+
+    protected processPost(response: Response): Promise<ProjectDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ProjectDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ProjectDto>(null as any);
+    }
+
+    put(organizationSlug: string, project: ProjectDto): Promise<FileResponse> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/Projects";
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(project);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/octet-stream"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processPut(_response);
+        });
+    }
+
+    protected processPut(response: Response): Promise<FileResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return response.blob().then(blob => { return { fileName: fileName, data: blob, status: status, headers: _headers }; });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<FileResponse>(null as any);
+    }
+
+    get2(projectSlug: string, organizationSlug: string): Promise<ProjectDto> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/Projects/{projectSlug}";
+        if (projectSlug === undefined || projectSlug === null)
+            throw new globalThis.Error("The parameter 'projectSlug' must be defined.");
+        url_ = url_.replace("{projectSlug}", encodeURIComponent("" + projectSlug));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processGet2(_response);
+        });
+    }
+
+    protected processGet2(response: Response): Promise<ProjectDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = ProjectDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ProjectDto>(null as any);
+    }
+
+    delete(id: string, organizationSlug: string): Promise<FileResponse> {
+        let url_ = this.baseUrl + "/api/o/{organizationSlug}/Projects/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        if (organizationSlug === undefined || organizationSlug === null)
+            throw new globalThis.Error("The parameter 'organizationSlug' must be defined.");
+        url_ = url_.replace("{organizationSlug}", encodeURIComponent("" + organizationSlug));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+                "Accept": "application/octet-stream"
+            }
+        };
+
+        return this.transformOptions(options_).then(transformedOptions_ => {
+            return this.http.fetch(url_, transformedOptions_);
+        }).then((_response: Response) => {
+            return this.processDelete(_response);
+        });
+    }
+
+    protected processDelete(response: Response): Promise<FileResponse> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200 || status === 206) {
+            const contentDisposition = response.headers ? response.headers.get("content-disposition") : undefined;
+            let fileNameMatch = contentDisposition ? /filename\*=(?:(\\?['"])(.*?)\1|(?:[^\s]+'.*?')?([^;\n]*))/g.exec(contentDisposition) : undefined;
+            let fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[3] || fileNameMatch[2] : undefined;
+            if (fileName) {
+                fileName = decodeURIComponent(fileName);
+            } else {
+                fileNameMatch = contentDisposition ? /filename="?([^"]*?)"?(;|$)/g.exec(contentDisposition) : undefined;
+                fileName = fileNameMatch && fileNameMatch.length > 1 ? fileNameMatch[1] : undefined;
+            }
+            return response.blob().then(blob => { return { fileName: fileName, data: blob, status: status, headers: _headers }; });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<FileResponse>(null as any);
     }
 }
 
@@ -7656,6 +9048,86 @@ export interface IApiScopePropertiesApiDto {
     pageSize: number;
 }
 
+export class BrandingConfiguration implements IBrandingConfiguration {
+    productName!: string | undefined;
+    shortName!: string | undefined;
+    companyName!: string | undefined;
+    logoUrl!: string | undefined;
+    logoDarkUrl!: string | undefined;
+    faviconUrl!: string | undefined;
+    primaryColor!: string | undefined;
+    supportEmail!: string | undefined;
+    docsUrl!: string | undefined;
+    termsUrl!: string | undefined;
+    privacyUrl!: string | undefined;
+    showPoweredBy!: boolean;
+
+    constructor(data?: IBrandingConfiguration) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.productName = _data["productName"];
+            this.shortName = _data["shortName"];
+            this.companyName = _data["companyName"];
+            this.logoUrl = _data["logoUrl"];
+            this.logoDarkUrl = _data["logoDarkUrl"];
+            this.faviconUrl = _data["faviconUrl"];
+            this.primaryColor = _data["primaryColor"];
+            this.supportEmail = _data["supportEmail"];
+            this.docsUrl = _data["docsUrl"];
+            this.termsUrl = _data["termsUrl"];
+            this.privacyUrl = _data["privacyUrl"];
+            this.showPoweredBy = _data["showPoweredBy"];
+        }
+    }
+
+    static fromJS(data: any): BrandingConfiguration {
+        data = typeof data === 'object' ? data : {};
+        let result = new BrandingConfiguration();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["productName"] = this.productName;
+        data["shortName"] = this.shortName;
+        data["companyName"] = this.companyName;
+        data["logoUrl"] = this.logoUrl;
+        data["logoDarkUrl"] = this.logoDarkUrl;
+        data["faviconUrl"] = this.faviconUrl;
+        data["primaryColor"] = this.primaryColor;
+        data["supportEmail"] = this.supportEmail;
+        data["docsUrl"] = this.docsUrl;
+        data["termsUrl"] = this.termsUrl;
+        data["privacyUrl"] = this.privacyUrl;
+        data["showPoweredBy"] = this.showPoweredBy;
+        return data;
+    }
+}
+
+export interface IBrandingConfiguration {
+    productName: string | undefined;
+    shortName: string | undefined;
+    companyName: string | undefined;
+    logoUrl: string | undefined;
+    logoDarkUrl: string | undefined;
+    faviconUrl: string | undefined;
+    primaryColor: string | undefined;
+    supportEmail: string | undefined;
+    docsUrl: string | undefined;
+    termsUrl: string | undefined;
+    privacyUrl: string | undefined;
+    showPoweredBy: boolean;
+}
+
 export class ClientsApiDto implements IClientsApiDto {
     clients!: ClientApiDto[] | undefined;
     totalCount!: number;
@@ -9706,6 +11178,431 @@ export interface IAuditLogDto {
     created: Date;
 }
 
+export class OrganizationMembersDto implements IOrganizationMembersDto {
+    members!: OrganizationMemberDto[] | undefined;
+    totalCount!: number;
+    pageSize!: number;
+
+    constructor(data?: IOrganizationMembersDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["members"])) {
+                this.members = [] as any;
+                for (let item of _data["members"])
+                    this.members!.push(OrganizationMemberDto.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+            this.pageSize = _data["pageSize"];
+        }
+    }
+
+    static fromJS(data: any): OrganizationMembersDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrganizationMembersDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.members)) {
+            data["members"] = [];
+            for (let item of this.members)
+                data["members"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["totalCount"] = this.totalCount;
+        data["pageSize"] = this.pageSize;
+        return data;
+    }
+}
+
+export interface IOrganizationMembersDto {
+    members: OrganizationMemberDto[] | undefined;
+    totalCount: number;
+    pageSize: number;
+}
+
+export class OrganizationMemberDto implements IOrganizationMemberDto {
+    organizationId!: string;
+    userId!: string;
+    userName!: string | undefined;
+    email!: string | undefined;
+    role!: OrganizationRole;
+    createdAt!: Date;
+
+    constructor(data?: IOrganizationMemberDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.organizationId = _data["organizationId"];
+            this.userId = _data["userId"];
+            this.userName = _data["userName"];
+            this.email = _data["email"];
+            this.role = _data["role"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): OrganizationMemberDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrganizationMemberDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["organizationId"] = this.organizationId;
+        data["userId"] = this.userId;
+        data["userName"] = this.userName;
+        data["email"] = this.email;
+        data["role"] = this.role;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IOrganizationMemberDto {
+    organizationId: string;
+    userId: string;
+    userName: string | undefined;
+    email: string | undefined;
+    role: OrganizationRole;
+    createdAt: Date;
+}
+
+export enum OrganizationRole {
+    Member = "Member",
+    Admin = "Admin",
+    Owner = "Owner",
+}
+
+export class UpdateMemberRoleApiDto implements IUpdateMemberRoleApiDto {
+    userId!: string;
+    role!: OrganizationRole;
+
+    constructor(data?: IUpdateMemberRoleApiDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.userId = _data["userId"];
+            this.role = _data["role"];
+        }
+    }
+
+    static fromJS(data: any): UpdateMemberRoleApiDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateMemberRoleApiDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["userId"] = this.userId;
+        data["role"] = this.role;
+        return data;
+    }
+}
+
+export interface IUpdateMemberRoleApiDto {
+    userId: string;
+    role: OrganizationRole;
+}
+
+export class OrganizationInvitationCreatedDto implements IOrganizationInvitationCreatedDto {
+    invitation!: OrganizationInvitationDto | undefined;
+    token!: string | undefined;
+
+    constructor(data?: IOrganizationInvitationCreatedDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.invitation = _data["invitation"] ? OrganizationInvitationDto.fromJS(_data["invitation"]) : undefined as any;
+            this.token = _data["token"];
+        }
+    }
+
+    static fromJS(data: any): OrganizationInvitationCreatedDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrganizationInvitationCreatedDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["invitation"] = this.invitation ? this.invitation.toJSON() : undefined as any;
+        data["token"] = this.token;
+        return data;
+    }
+}
+
+export interface IOrganizationInvitationCreatedDto {
+    invitation: OrganizationInvitationDto | undefined;
+    token: string | undefined;
+}
+
+export class OrganizationInvitationDto implements IOrganizationInvitationDto {
+    id!: string;
+    organizationId!: string;
+    email!: string;
+    role!: OrganizationRole;
+    status!: InvitationStatus;
+    expiresAt!: Date;
+    createdAt!: Date;
+    acceptedAt!: Date | undefined;
+
+    constructor(data?: IOrganizationInvitationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.organizationId = _data["organizationId"];
+            this.email = _data["email"];
+            this.role = _data["role"];
+            this.status = _data["status"];
+            this.expiresAt = _data["expiresAt"] ? new Date(_data["expiresAt"].toString()) : undefined as any;
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.acceptedAt = _data["acceptedAt"] ? new Date(_data["acceptedAt"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): OrganizationInvitationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrganizationInvitationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["organizationId"] = this.organizationId;
+        data["email"] = this.email;
+        data["role"] = this.role;
+        data["status"] = this.status;
+        data["expiresAt"] = this.expiresAt ? this.expiresAt.toISOString() : undefined as any;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["acceptedAt"] = this.acceptedAt ? this.acceptedAt.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface IOrganizationInvitationDto {
+    id: string;
+    organizationId: string;
+    email: string;
+    role: OrganizationRole;
+    status: InvitationStatus;
+    expiresAt: Date;
+    createdAt: Date;
+    acceptedAt: Date | undefined;
+}
+
+export enum InvitationStatus {
+    Pending = "Pending",
+    Accepted = "Accepted",
+    Revoked = "Revoked",
+    Expired = "Expired",
+}
+
+export class OrganizationsDto implements IOrganizationsDto {
+    organizations!: OrganizationDto[] | undefined;
+    totalCount!: number;
+    pageSize!: number;
+
+    constructor(data?: IOrganizationsDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["organizations"])) {
+                this.organizations = [] as any;
+                for (let item of _data["organizations"])
+                    this.organizations!.push(OrganizationDto.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+            this.pageSize = _data["pageSize"];
+        }
+    }
+
+    static fromJS(data: any): OrganizationsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrganizationsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.organizations)) {
+            data["organizations"] = [];
+            for (let item of this.organizations)
+                data["organizations"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["totalCount"] = this.totalCount;
+        data["pageSize"] = this.pageSize;
+        return data;
+    }
+}
+
+export interface IOrganizationsDto {
+    organizations: OrganizationDto[] | undefined;
+    totalCount: number;
+    pageSize: number;
+}
+
+export class OrganizationDto implements IOrganizationDto {
+    id!: string;
+    slug!: string | undefined;
+    name!: string;
+    description!: string | undefined;
+    isActive!: boolean;
+    createdAt!: Date;
+    updatedAt!: Date | undefined;
+    currentUserRole!: OrganizationRole | undefined;
+    projectCount!: number;
+    memberCount!: number;
+
+    constructor(data?: IOrganizationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.slug = _data["slug"];
+            this.name = _data["name"];
+            this.description = _data["description"];
+            this.isActive = _data["isActive"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.updatedAt = _data["updatedAt"] ? new Date(_data["updatedAt"].toString()) : undefined as any;
+            this.currentUserRole = _data["currentUserRole"];
+            this.projectCount = _data["projectCount"];
+            this.memberCount = _data["memberCount"];
+        }
+    }
+
+    static fromJS(data: any): OrganizationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new OrganizationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["slug"] = this.slug;
+        data["name"] = this.name;
+        data["description"] = this.description;
+        data["isActive"] = this.isActive;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["updatedAt"] = this.updatedAt ? this.updatedAt.toISOString() : undefined as any;
+        data["currentUserRole"] = this.currentUserRole;
+        data["projectCount"] = this.projectCount;
+        data["memberCount"] = this.memberCount;
+        return data;
+    }
+}
+
+export interface IOrganizationDto {
+    id: string;
+    slug: string | undefined;
+    name: string;
+    description: string | undefined;
+    isActive: boolean;
+    createdAt: Date;
+    updatedAt: Date | undefined;
+    currentUserRole: OrganizationRole | undefined;
+    projectCount: number;
+    memberCount: number;
+}
+
+export class AcceptInvitationApiDto implements IAcceptInvitationApiDto {
+    token!: string;
+
+    constructor(data?: IAcceptInvitationApiDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.token = _data["token"];
+        }
+    }
+
+    static fromJS(data: any): AcceptInvitationApiDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new AcceptInvitationApiDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["token"] = this.token;
+        return data;
+    }
+}
+
+export interface IAcceptInvitationApiDto {
+    token: string;
+}
+
 export class PersistedGrantSubjectsApiDto implements IPersistedGrantSubjectsApiDto {
     totalCount!: number;
     pageSize!: number;
@@ -9968,6 +11865,134 @@ export interface IPersistedGrantsApiDto {
     totalCount: number;
     pageSize: number;
     persistedGrants: PersistedGrantApiDto[] | undefined;
+}
+
+export class ProjectsDto implements IProjectsDto {
+    projects!: ProjectDto[] | undefined;
+    totalCount!: number;
+    pageSize!: number;
+
+    constructor(data?: IProjectsDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["projects"])) {
+                this.projects = [] as any;
+                for (let item of _data["projects"])
+                    this.projects!.push(ProjectDto.fromJS(item));
+            }
+            this.totalCount = _data["totalCount"];
+            this.pageSize = _data["pageSize"];
+        }
+    }
+
+    static fromJS(data: any): ProjectsDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProjectsDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.projects)) {
+            data["projects"] = [];
+            for (let item of this.projects)
+                data["projects"].push(item ? item.toJSON() : undefined as any);
+        }
+        data["totalCount"] = this.totalCount;
+        data["pageSize"] = this.pageSize;
+        return data;
+    }
+}
+
+export interface IProjectsDto {
+    projects: ProjectDto[] | undefined;
+    totalCount: number;
+    pageSize: number;
+}
+
+export class ProjectDto implements IProjectDto {
+    id!: string;
+    organizationId!: string;
+    organizationSlug!: string | undefined;
+    slug!: string | undefined;
+    name!: string;
+    description!: string | undefined;
+    environment!: string | undefined;
+    isActive!: boolean;
+    createdAt!: Date;
+    updatedAt!: Date | undefined;
+    applicationCount!: number;
+
+    constructor(data?: IProjectDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.organizationId = _data["organizationId"];
+            this.organizationSlug = _data["organizationSlug"];
+            this.slug = _data["slug"];
+            this.name = _data["name"];
+            this.description = _data["description"];
+            this.environment = _data["environment"];
+            this.isActive = _data["isActive"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.updatedAt = _data["updatedAt"] ? new Date(_data["updatedAt"].toString()) : undefined as any;
+            this.applicationCount = _data["applicationCount"];
+        }
+    }
+
+    static fromJS(data: any): ProjectDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProjectDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["organizationId"] = this.organizationId;
+        data["organizationSlug"] = this.organizationSlug;
+        data["slug"] = this.slug;
+        data["name"] = this.name;
+        data["description"] = this.description;
+        data["environment"] = this.environment;
+        data["isActive"] = this.isActive;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["updatedAt"] = this.updatedAt ? this.updatedAt.toISOString() : undefined as any;
+        data["applicationCount"] = this.applicationCount;
+        return data;
+    }
+}
+
+export interface IProjectDto {
+    id: string;
+    organizationId: string;
+    organizationSlug: string | undefined;
+    slug: string | undefined;
+    name: string;
+    description: string | undefined;
+    environment: string | undefined;
+    isActive: boolean;
+    createdAt: Date;
+    updatedAt: Date | undefined;
+    applicationCount: number;
 }
 
 export class BaseRoleDtoOfString implements IBaseRoleDtoOfString {

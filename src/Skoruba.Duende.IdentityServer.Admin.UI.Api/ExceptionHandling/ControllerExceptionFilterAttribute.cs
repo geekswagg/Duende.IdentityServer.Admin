@@ -16,11 +16,40 @@ namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.ExceptionHandling
 
         public override void OnException(ExceptionContext context)
         {
+            // A tenant authorization failure is not a validation problem: answering
+            // 400 would tell the caller their payload was wrong when the real answer
+            // is that they may not perform this action.
+            if (context.Exception is TenantAccessDeniedException tenantAccessDenied)
+            {
+                HandleTenantAccessDeniedException(context, tenantAccessDenied);
+                return;
+            }
+
             if (!(context.Exception is UserFriendlyErrorPageException) &&
                 !(context.Exception is UserFriendlyViewException)) return;
 
             HandleUserFriendlyViewException(context);
             ProcessException(context);
+        }
+
+        private void HandleTenantAccessDeniedException(ExceptionContext context, TenantAccessDeniedException exception)
+        {
+            var problemDetails = new ProblemDetails
+            {
+                Title = "Forbidden",
+                Detail = exception.Message,
+                Status = StatusCodes.Status403Forbidden,
+                Instance = context.HttpContext.Request.Path
+            };
+
+            SetTraceId(context.HttpContext.TraceIdentifier, problemDetails);
+
+            context.ExceptionHandled = true;
+            context.Result = new ObjectResult(problemDetails)
+            {
+                StatusCode = StatusCodes.Status403Forbidden,
+                ContentTypes = { "application/problem+json" }
+            };
         }
 
         void SetTraceId(string traceIdentifier, ProblemDetails problemDetails)

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Icons } from "@/components/Icons/Icons";
+import { useBrandingContext } from "@/contexts/BrandingContext";
 import { ModeToggle } from "@/components/ModeToggle/ModeToggle";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
@@ -259,6 +260,7 @@ function NavDropdown({
 
 export function MainNav() {
   const location = useLocation();
+  const { branding } = useBrandingContext();
   const { t } = useTranslation();
   const translate = useCallback(
     (key: string) => String(t(key as never)),
@@ -305,7 +307,15 @@ export function MainNav() {
   return (
     <div className="flex items-center gap-2 md:gap-4">
       <Link to="/" className="flex cursor-pointer items-center gap-2">
-        <Icons.logo className="h-8 w-8" />
+        {branding.logoUrl ? (
+          <img
+            src={branding.logoUrl}
+            alt={branding.productName}
+            className="h-8 w-auto max-w-[140px] object-contain"
+          />
+        ) : (
+          <Icons.logo className="h-8 w-8" />
+        )}
         <span className="sr-only">{t("Common.Home")}</span>
       </Link>
 
@@ -394,6 +404,7 @@ export function MainNav() {
 }
 
 function MobileNav() {
+  const { branding } = useBrandingContext();
   const location = useLocation();
   const { t } = useTranslation();
   const { data, isLoading } = useConfigurationIssuesSummary();
@@ -479,7 +490,7 @@ function MobileNav() {
           <div className="flex items-center justify-between">
             <SheetTitle className="flex items-center gap-2">
               <Icons.logo className="h-6 w-6" />
-              Skoruba Admin
+              {branding.shortName}
             </SheetTitle>
             <ModeToggle />
           </div>

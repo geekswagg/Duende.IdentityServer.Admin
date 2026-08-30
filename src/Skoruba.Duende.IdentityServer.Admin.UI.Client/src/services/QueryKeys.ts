@@ -48,6 +48,12 @@ export const queryKeys = {
   roleClaims: "roleClaims",
   roleUsers: "roleUsers",
   csrfToken: "csrfToken",
+  branding: "branding",
+  organizations: "organizations",
+  organization: "organization",
+  projects: "projects",
+  project: "project",
+  organizationMembers: "organizationMembers",
 } as const;
 
 export const queryWithoutCache = {

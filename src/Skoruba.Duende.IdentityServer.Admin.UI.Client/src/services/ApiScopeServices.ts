@@ -1,3 +1,4 @@
+import { currentOrganizationSlug, currentProjectSlug } from "@/routing/TenantLocation";
 import ApiHelper from "@/helpers/ApiHelper";
 import { client } from "@skoruba/duende.identityserver.admin.api.client";
 import { ApiScopeData, ApiScopesData } from "@/models/ApiScopes/ApiScopeModels";
@@ -10,11 +11,7 @@ export const getApiScopes = async (
   pageSize: number
 ): Promise<ApiScopesData> => {
   const apiScopesClient = new client.ApiScopesClient(ApiHelper.getApiBaseUrl());
-  const response = await apiScopesClient.getScopes(
-    searchTerm,
-    pageIndex + 1,
-    pageSize
-  );
+  const response = await apiScopesClient.getScopes(searchTerm, pageIndex + 1, pageSize, currentOrganizationSlug(), currentProjectSlug());
 
   const items: ApiScopeData[] =
     response.scopes?.map((scope) => ({
@@ -34,7 +31,7 @@ export const getApiScopes = async (
 
 export const getApiScope = async (id: number): Promise<ApiScopeFormData> => {
   const apiScopesClient = new client.ApiScopesClient(ApiHelper.getApiBaseUrl());
-  const response = await apiScopesClient.getScope(id);
+  const response = await apiScopesClient.getScope(id, currentOrganizationSlug(), currentProjectSlug());
 
   return {
     name: response.name ?? "",
@@ -64,7 +61,7 @@ export const createApiScope = async (scope: ApiScopeFormData) => {
     userClaims: scope.userClaims?.map((claim) => claim.id) ?? [],
   });
 
-  await apiScopesClient.postScope(dto);
+  await apiScopesClient.postScope(currentOrganizationSlug(), currentProjectSlug(), dto);
 };
 
 export const updateApiScope = async (id: number, scope: ApiScopeFormData) => {
@@ -79,12 +76,12 @@ export const updateApiScope = async (id: number, scope: ApiScopeFormData) => {
     userClaims: scope.userClaims?.map((claim) => claim.id) ?? [],
   });
 
-  await apiScopesClient.putScope(dto);
+  await apiScopesClient.putScope(currentOrganizationSlug(), currentProjectSlug(), dto);
 };
 
 export const deleteApiScope = async (id: number): Promise<void> => {
   const apiScopesClient = new client.ApiScopesClient(ApiHelper.getApiBaseUrl());
-  await apiScopesClient.deleteScope(id);
+  await apiScopesClient.deleteScope(id, currentOrganizationSlug(), currentProjectSlug());
 };
 
 export const getApiScopeProperties = async (
@@ -93,11 +90,7 @@ export const getApiScopeProperties = async (
   pageSize: number
 ): Promise<PropertiesData> => {
   const apiScopesClient = new client.ApiScopesClient(ApiHelper.getApiBaseUrl());
-  const response = await apiScopesClient.getScopeProperties(
-    scopeId,
-    pageIndex + 1,
-    pageSize
-  );
+  const response = await apiScopesClient.getScopeProperties(scopeId, pageIndex + 1, pageSize, currentOrganizationSlug(), currentProjectSlug());
 
   const properties: PropertyData[] =
     response.apiScopeProperties?.map((prop) => ({
@@ -121,10 +114,10 @@ export const addApiScopeProperty = async (
     id: 0,
   });
 
-  await apiScopesClient.postProperty(scopeId, dto);
+  await apiScopesClient.postProperty(scopeId, currentOrganizationSlug(), currentProjectSlug(), dto);
 };
 
 export const deleteApiScopeProperty = async (propertyId: number) => {
   const apiScopesClient = new client.ApiScopesClient(ApiHelper.getApiBaseUrl());
-  await apiScopesClient.deleteProperty(propertyId);
+  await apiScopesClient.deleteProperty(propertyId, currentOrganizationSlug(), currentProjectSlug());
 };
