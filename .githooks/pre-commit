@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+#
+# pre-commit — secret scan + tenancy tripwire for Centauri Identity.
+#
+# Enable per clone:   git config core.hooksPath .githooks
+# Bypass (only when CERTAIN a match is a false positive):
+#                     git commit --no-verify
+#
+set -euo pipefail
+
+fail=0
+red()  { printf '\033[31m%s\033[0m\n' "$1"; }
+warn() { printf '\033[33m%s\033[0m\n' "$1"; }
+
+# Scan only staged additions. -U0 drops context so we test added lines only
+# ('^+', excluding the '+++' file header).
+added() { git diff --cached --unified=0 --no-color -- "$@" | grep -E '^\+' | grep -v -E '^\+\+\+'; }
+
+# --- Rule 1: NuGet feed credential in repo config ----------------------------
+# Runtime placeholders (%VAR%, $(VAR), {token}) are allowed; a literal is not.
+clear_text=$(added '*.config' '*.Config' '*.props' '*.targets' || true)
+if echo "$clear_text" | grep -iE 'key="ClearTextPassword"' \
+     | grep -E 'value="[^"]+"' \
+     | grep -ivE 'value="(%[^"]*%|\$\([^"]*\)|\{[^"}]*\})"' \
+     | grep -q .; then
+  red "✖ pre-commit: a <ClearTextPassword> with a real value is being committed."
+  echo "  Feed credentials must not live in repo config. Use the Azure Artifacts"
+  echo "  Credential Provider or a per-user NuGet config."
+  fail=1
+fi
+
+# --- Rule 2: Azure DevOps PAT heuristic --------------------------------------
+if added . | grep -oE '[A-Za-z0-9]{52,}' | grep -E 'AZDO|AzDO' | grep -q .; then
+  red "✖ pre-commit: a string resembling an Azure DevOps PAT is being committed."
+  echo "  If it is real, remove it and rotate it."
+  fail=1
+fi
+
+# --- Rule 3: connection string with an inline password -----------------------
+if added '*.json' '*.cs' '*.yml' '*.yaml' \
+     | grep -iE '(Password|Pwd)=[^;"$%{ ]{4,}' \
+     | grep -ivE '(Password|Pwd)=(\$\(|%|\{|<|your|changeme|placeholder)' \
+     | grep -q .; then
+  red "✖ pre-commit: a connection string with an inline password is being committed."
+  echo "  Use Trusted_Connection, a placeholder, or Key Vault."
+  fail=1
+fi
+
+# --- Rule 4: tenancy tripwire (warn, not block) ------------------------------
+# IgnoreQueryFilters and raw SQL bypass the tenant query filters entirely. There
+# is exactly one sanctioned user, ProjectResourceRepository, which reads across
+# projects by design. Anywhere else this is how a cross-tenant leak gets in.
+bypass=$(git diff --cached --name-only --diff-filter=ACM -- '*.cs' \
+           | grep -v 'ProjectResourceRepository' || true)
+if [ -n "$bypass" ]; then
+  hits=$(git diff --cached --unified=0 --no-color -- $bypass 2>/dev/null \
+           | grep -E '^\+' | grep -v -E '^\+\+\+' \
+           | grep -nE 'IgnoreQueryFilters|FromSql|ExecuteSql|SqlQuery' || true)
+  if [ -n "$hits" ]; then
+    warn "⚠ pre-commit: this change bypasses EF query filters outside ProjectResourceRepository:"
+    echo "$hits" | sed 's/^/    /'
+    echo "  Query filters are what enforce tenant isolation (.claude/rules/tenancy.md)."
+    echo "  If this is deliberate, add a negative test to TenantIsolationTests."
+    echo "  Not blocking — but a reviewer will ask."
+  fi
+fi
+
+exit $fail
