@@ -64,6 +64,8 @@ namespace Skoruba.Duende.IdentityServer.Admin.Api
                 IdentityUserClaimsDto, IdentityUserProviderDto, IdentityUserProvidersDto, IdentityUserChangePasswordDto,
                 IdentityRoleClaimsDto, IdentityUserClaimDto, IdentityRoleClaimDto>(Configuration, adminApiConfiguration);
 
+            PostConfigureMvc(services);
+
             services.AddSwaggerServices(adminApiConfiguration);
 
             services.AddIdSHealthChecks<IdentityServerConfigurationDbContext, IdentityServerPersistedGrantDbContext, AdminIdentityDbContext, AdminLogDbContext, AdminAuditLogDbContext, IdentityServerDataProtectionDbContext>(Configuration, adminApiConfiguration);
@@ -120,6 +122,12 @@ namespace Skoruba.Duende.IdentityServer.Admin.Api
         {
             services.AddAuthorizationPolicies();
         }
+
+        /// <summary>
+        /// Called immediately after AddIdentityServerAdminApi. Override in test hosts
+        /// to remove or replace MVC conventions that don't apply in the test context.
+        /// </summary>
+        protected virtual void PostConfigureMvc(IServiceCollection services) { }
 
         public virtual void UseAuthentication(IApplicationBuilder app)
         {

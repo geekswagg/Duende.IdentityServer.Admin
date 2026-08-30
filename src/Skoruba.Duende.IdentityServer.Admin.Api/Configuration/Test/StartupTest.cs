@@ -1,10 +1,12 @@
 ﻿// Copyright (c) Jan Škoruba. All Rights Reserved.
 // Licensed under the Apache License, Version 2.0.
 
+using System.Linq;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Skoruba.Duende.IdentityServer.Admin.EntityFramework.Configuration.Configuration;
@@ -12,6 +14,7 @@ using Skoruba.Duende.IdentityServer.Admin.EntityFramework.Shared.DbContexts;
 using Skoruba.Duende.IdentityServer.Admin.EntityFramework.Shared.Entities.Identity;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers;
 using Skoruba.Duende.IdentityServer.Admin.UI.Api.Middlewares;
+using Skoruba.Duende.IdentityServer.Admin.UI.Api.Tenancy;
 using Skoruba.Duende.IdentityServer.Shared.Configuration.Constants;
 
 namespace Skoruba.Duende.IdentityServer.Admin.Api.Configuration.Test
@@ -53,6 +56,23 @@ namespace Skoruba.Duende.IdentityServer.Admin.Api.Configuration.Test
         public override void RegisterAuthorization(IServiceCollection services)
         {
             services.AddAuthorizationPolicies();
+        }
+
+        protected override void PostConfigureMvc(IServiceCollection services)
+        {
+            // Tests use the original unscoped routes (e.g. /api/clients).
+            // Remove the convention that would replace them with tenant-prefixed
+            // templates, and remove the global resolution filter that those
+            // templates feed into.
+            services.PostConfigure<MvcOptions>(o =>
+            {
+                var conv = o.Conventions.FirstOrDefault(c => c is TenantRouteConvention);
+                if (conv != null) o.Conventions.Remove(conv);
+
+                var filter = o.Filters.FirstOrDefault(f =>
+                    f is TypeFilterAttribute tfa && tfa.ImplementationType == typeof(TenantResolutionFilter));
+                if (filter != null) o.Filters.Remove(filter);
+            });
         }
 
         public override void UseAuthentication(IApplicationBuilder app)
