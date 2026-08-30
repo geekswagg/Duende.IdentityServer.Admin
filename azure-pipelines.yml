@@ -7,7 +7,7 @@
 
 trigger:
   branches:
-    include: [main]
+    include: [main, dev]
 
 pool:
   vmImage: 'ubuntu-latest'
@@ -53,7 +53,12 @@ stages:
     - script: dotnet build $(solution) --configuration $(buildConfiguration) --no-restore
       displayName: 'Build'
 
-    - script: dotnet test $(solution) --configuration $(buildConfiguration) --no-build --no-restore --logger trx --results-directory $(Agent.TempDirectory)/tests
+    - script: |
+        dotnet test $(solution) \
+          --configuration $(buildConfiguration) --no-build --no-restore \
+          --logger trx --results-directory $(Agent.TempDirectory)/tests \
+          --collect "XPlat Code Coverage" \
+          --settings .runsettings
       displayName: 'Test'
 
     # Isolation is the product invariant, so it gets its own named step: a failure
@@ -71,6 +76,12 @@ stages:
         testResultsFormat: 'VSTest'
         testResultsFiles: '**/*.trx'
         searchFolder: '$(Agent.TempDirectory)/tests'
+
+    - task: PublishCodeCoverageResults@2
+      displayName: 'Publish code coverage'
+      condition: succeededOrFailed()
+      inputs:
+        summaryFileLocation: '$(Agent.TempDirectory)/tests/**/coverage.cobertura.xml'
 
   - job: Spa
     displayName: 'SPA type-check & build'
