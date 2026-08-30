@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# commit-msg — CMMI traceability hard gate.
+# Every commit must reference its ADO work item (Task), e.g. "#4102", so ADO Repos
+# auto-links the commit to the work item. Merge/revert/fixup/squash commits are
+# exempt. Bypass for a one-off with: git commit --no-verify  (discouraged).
+#
+# Install once per clone:  git config core.hooksPath .githooks
+set -euo pipefail
+msg_file="$1"
+msg="$(cat "$msg_file")"
+
+# Exempt auto-generated commits.
+case "$msg" in
+  Merge\ * | Revert\ * | fixup!* | squash!* | "Applied suggestion"*) exit 0 ;;
+esac
+
+# Accept ADO (#123) or GitHub-style (AB#123) work-item references.
+if printf '%s' "$msg" | grep -Eq '(^|[^A-Za-z0-9])(AB)?#[0-9]+([^0-9]|$)'; then
+  exit 0
+fi
+
+cat >&2 <<'EOF'
+✗ Commit blocked — no work-item reference found.
+
+  CMMI traceability requires every commit to reference its ADO Task, e.g.:
+      fix(tenancy): filter ApiScopeProperty by owning project   #4102
+
+  No Task yet? Create the Requirement + Task first:
+      python .claude/skills/work-item-trace/ado_trace.py ensure \
+        --feature <id> --req "..." --ac "..." --task "..."
+
+  (Merge/revert/fixup commits are exempt. Emergency bypass: git commit --no-verify)
+EOF
+exit 1
