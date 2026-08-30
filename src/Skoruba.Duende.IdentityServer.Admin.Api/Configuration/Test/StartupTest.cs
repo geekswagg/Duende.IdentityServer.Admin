@@ -25,7 +25,7 @@ namespace Skoruba.Duende.IdentityServer.Admin.Api.Configuration.Test
         public override void RegisterDbContexts(IServiceCollection services,
             DatabaseMigrationsConfiguration databaseMigration)
         {
-            services.RegisterDbContextsStaging<AdminIdentityDbContext, IdentityServerConfigurationDbContext, IdentityServerPersistedGrantDbContext, AdminLogDbContext, AdminAuditLogDbContext, IdentityServerDataProtectionDbContext>();
+            services.RegisterDbContextsStaging<AdminIdentityDbContext, IdentityServerConfigurationDbContext, IdentityServerPersistedGrantDbContext, AdminLogDbContext, AdminAuditLogDbContext, IdentityServerDataProtectionDbContext, AdminConfigurationDbContext>();
         }
 
         public override void RegisterAuthentication(IServiceCollection services)

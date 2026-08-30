@@ -251,13 +251,14 @@ namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers
         /// <typeparam name="TAuditLoggingDbContext"></typeparam>
         /// <typeparam name="TDataProtectionDbContext"></typeparam>
         /// <param name="services"></param>
-        public static void RegisterDbContextsStaging<TIdentityDbContext, TConfigurationDbContext, TPersistedGrantDbContext, TLogDbContext, TAuditLoggingDbContext, TDataProtectionDbContext>(this IServiceCollection services)
+        public static void RegisterDbContextsStaging<TIdentityDbContext, TConfigurationDbContext, TPersistedGrantDbContext, TLogDbContext, TAuditLoggingDbContext, TDataProtectionDbContext, TAdminConfigurationDbContext>(this IServiceCollection services)
             where TIdentityDbContext : DbContext
             where TPersistedGrantDbContext : DbContext, IAdminPersistedGrantDbContext
             where TConfigurationDbContext : DbContext, IAdminConfigurationDbContext
             where TLogDbContext : DbContext, IAdminLogDbContext
             where TAuditLoggingDbContext : DbContext, IAuditLoggingDbContext<AuditLog>
             where TDataProtectionDbContext : DbContext, IDataProtectionKeyContext
+            where TAdminConfigurationDbContext : DbContext, IAdminConfigurationStoreDbContext, IAdminTenancyDbContext
         {
             var persistedGrantsDatabaseName = Guid.NewGuid().ToString();
             var configurationDatabaseName = Guid.NewGuid().ToString();
@@ -265,6 +266,7 @@ namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers
             var identityDatabaseName = Guid.NewGuid().ToString();
             var auditLoggingDatabaseName = Guid.NewGuid().ToString();
             var dataProtectionDatabaseName = Guid.NewGuid().ToString();
+            var adminConfigurationDatabaseName = Guid.NewGuid().ToString();
 
             var operationalStoreOptions = new OperationalStoreOptions();
             services.AddSingleton(operationalStoreOptions);
@@ -278,6 +280,9 @@ namespace Skoruba.Duende.IdentityServer.Admin.UI.Api.Helpers
             services.AddDbContext<TLogDbContext>(optionsBuilder => optionsBuilder.UseInMemoryDatabase(logDatabaseName));
             services.AddDbContext<TAuditLoggingDbContext>(optionsBuilder => optionsBuilder.UseInMemoryDatabase(auditLoggingDatabaseName));
             services.AddDbContext<TDataProtectionDbContext>(optionsBuilder => optionsBuilder.UseInMemoryDatabase(dataProtectionDatabaseName));
+            // AdminConfigurationDbContext hosts the tenancy tables (Organizations, Projects, etc.)
+            // and is needed by TenancyRepository even in the test host.
+            services.AddDbContext<TAdminConfigurationDbContext>(optionsBuilder => optionsBuilder.UseInMemoryDatabase(adminConfigurationDatabaseName));
         }
 
         public static void AddAuthorizationPolicies(this IServiceCollection services)
