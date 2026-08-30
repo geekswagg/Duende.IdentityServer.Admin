@@ -1,0 +1,652 @@
+# Centauri Identity — Release (Provision + Migrate + Deploy)
+#
+# This pipeline handles production deployment to rg-centauri-prod.  It is
+# intentionally separate from azure-pipelines.yml (CI: build, test, validate).
+#
+# Shared infrastructure (ACR, Container App environment, Key Vault, PostgreSQL)
+# is owned by the centauri.website pipeline.  This pipeline provisions identity-
+# specific resources idempotently and then deploys the three service images.
+#
+# Required variable groups (Library → Variable groups):
+#
+#   centauri-production          — shared with centauri.website
+#     RESOURCE_GROUP             rg-centauri-prod
+#     LOCATION                   northeurope  (or your region)
+#     ACR_NAME                   centauriacr
+#     AZURE_SERVICE_CONNECTION   service connection name
+#
+#   centauri-identity-prod       — identity-specific
+#     KEYVAULT_NAME              centauri-kv-prod
+#     POSTGRES_SERVER_NAME       shared PostgreSQL flexible-server name
+#     POSTGRES_ADMIN_USER        postgres admin login
+#     POSTGRES_ADMIN_PASSWORD    (mark as secret)
+#     STS_FQDN                   public hostname for STS, e.g. id.centauri.co.ke
+#     ADMIN_FQDN                 public hostname for admin UI, e.g. id-admin.centauri.co.ke
+#     ADMIN_CLIENT_SECRET        OIDC client secret admin UI uses with STS (mark as secret)
+#     DUENDE_LICENSE_KEY         Duende IdentityServer license key (mark as secret)
+#
+# "Allow scripts to access the OAuth token" must be enabled on the pipeline
+# (Pipeline → Edit → … → Triggers → YAML → Agent job → OAuth token).
+#
+# The self-hosted agent pool must have:  Azure CLI  •  dotnet 10 SDK  •  pscore 7+
+
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  name: forgefusion-agent-pools
+
+variables:
+  - group: centauri-production
+  - group: centauri-identity-prod
+
+  # Image names in ACR
+  - name: ADMIN_IMAGE
+    value: centauri-identity-admin
+  - name: API_IMAGE
+    value: centauri-identity-api
+  - name: STS_IMAGE
+    value: centauri-identity-sts
+
+  # Container App names (and the migration job name)
+  - name: ADMIN_APP
+    value: centauri-identity-admin
+  - name: API_APP
+    value: centauri-identity-api
+  - name: STS_APP
+    value: centauri-identity-sts
+  - name: MIGRATE_JOB
+    value: centauri-identity-migrate
+
+  # Shared Container App environment (created by centauri.website pipeline)
+  - name: CONTAINER_ENV
+    value: centauri-env
+
+  # Internal port exposed by all three images
+  - name: APP_PORT
+    value: 8080
+
+  # PostgreSQL database name for this service
+  - name: POSTGRES_DB
+    value: centauriidentity
+
+  # Key Vault secret names this pipeline writes
+  - name: KV_SECRET_POSTGRES
+    value: identity-postgres-connection
+  - name: KV_SECRET_ADMIN_CLIENT
+    value: identity-admin-client-secret
+  - name: KV_SECRET_DUENDE
+    value: identity-duende-license-key
+
+  - name: DOTNET_NOLOGO
+    value: 'true'
+  - name: DOTNET_CLI_TELEMETRY_OPTOUT
+    value: '1'
+
+stages:
+
+# ─────────────────────────────────────────────────────────────────────────────
+- stage: Provision
+  displayName: Provision
+  jobs:
+
+  - job: SharedDeps
+    displayName: Shared resources
+    steps:
+
+    - task: AzureCLI@2
+      displayName: Resource group
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $id = try { az group show --name "$(RESOURCE_GROUP)" --query id -o tsv 2>$null } catch { $null }
+          if (-not $id) {
+            az group create --name "$(RESOURCE_GROUP)" --location "$(LOCATION)"
+          }
+
+    - task: AzureCLI@2
+      displayName: Container Registry
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $id = try { az acr show --name "$(ACR_NAME)" --resource-group "$(RESOURCE_GROUP)" --query id -o tsv 2>$null } catch { $null }
+          if (-not $id) {
+            az acr create --name "$(ACR_NAME)" --resource-group "$(RESOURCE_GROUP)" --sku Standard --admin-enabled false
+          }
+
+    - task: AzureCLI@2
+      displayName: Key Vault
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $id = try { az keyvault show --name "$(KEYVAULT_NAME)" --resource-group "$(RESOURCE_GROUP)" --query id -o tsv 2>$null } catch { $null }
+          if (-not $id) {
+            az keyvault create --name "$(KEYVAULT_NAME)" --resource-group "$(RESOURCE_GROUP)" --location "$(LOCATION)" --enable-rbac-authorization true
+          }
+
+    - task: AzureCLI@2
+      displayName: PostgreSQL database
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          # Shared server must already exist (provisioned by centauri.website).
+          # Create only the database for this service; all other server config is shared.
+          $exists = az postgres flexible-server db list `
+            --resource-group "$(RESOURCE_GROUP)" --server-name "$(POSTGRES_SERVER_NAME)" `
+            --query "[?name=='$(POSTGRES_DB)'].name" -o tsv 2>$null
+          if (-not $exists) {
+            az postgres flexible-server db create `
+              --resource-group "$(RESOURCE_GROUP)" --server-name "$(POSTGRES_SERVER_NAME)" `
+              --database-name "$(POSTGRES_DB)"
+          }
+
+    - task: AzureCLI@2
+      displayName: Write secrets to Key Vault
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $kvUri = "https://$(KEYVAULT_NAME).vault.azure.net"
+
+          # Grant the pipeline service principal secret-set access
+          $spId = az ad sp show --id (az account show --query user.name -o tsv 2>$null) --query id -o tsv 2>$null
+          if ($spId) {
+            $kvId = az keyvault show --name "$(KEYVAULT_NAME)" --query id -o tsv
+            az role assignment create --assignee "$spId" --scope "$kvId" --role "Key Vault Secrets Officer" 2>$null
+          }
+
+          # PostgreSQL connection string — Npgsql format
+          $pg = "Host=$(POSTGRES_SERVER_NAME).postgres.database.azure.com;Database=$(POSTGRES_DB);Username=$(POSTGRES_ADMIN_USER);Password=$(POSTGRES_ADMIN_PASSWORD);SSL Mode=Require;Trust Server Certificate=true"
+          az keyvault secret set --vault-name "$(KEYVAULT_NAME)" --name "$(KV_SECRET_POSTGRES)" --value "$pg" --output none
+          az keyvault secret set --vault-name "$(KEYVAULT_NAME)" --name "$(KV_SECRET_ADMIN_CLIENT)" --value "$(ADMIN_CLIENT_SECRET)" --output none
+          az keyvault secret set --vault-name "$(KEYVAULT_NAME)" --name "$(KV_SECRET_DUENDE)" --value "$(DUENDE_LICENSE_KEY)" --output none
+
+    - task: AzureCLI@2
+      displayName: Container App environment
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $id = try { az containerapp env show --name "$(CONTAINER_ENV)" --resource-group "$(RESOURCE_GROUP)" --query id -o tsv 2>$null } catch { $null }
+          if (-not $id) {
+            az containerapp env create --name "$(CONTAINER_ENV)" --resource-group "$(RESOURCE_GROUP)" --location "$(LOCATION)"
+          }
+
+  - job: IdentityApps
+    displayName: Identity Container Apps
+    dependsOn: SharedDeps
+    steps:
+
+    - task: AzureCLI@2
+      displayName: STS Container App
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $exists = try { az containerapp show --name "$(STS_APP)" --resource-group "$(RESOURCE_GROUP)" --query id -o tsv 2>$null } catch { $null }
+          if (-not $exists) {
+            az containerapp create `
+              --name "$(STS_APP)" `
+              --resource-group "$(RESOURCE_GROUP)" `
+              --environment "$(CONTAINER_ENV)" `
+              --image 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' `
+              --target-port "$(APP_PORT)" `
+              --ingress external `
+              --min-replicas 1 --max-replicas 3 `
+              --system-assigned `
+              --env-vars 'ASPNETCORE_ENVIRONMENT=Production' "ASPNETCORE_URLS=http://+:$(APP_PORT)"
+          }
+
+    - task: AzureCLI@2
+      displayName: Admin API Container App
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $exists = try { az containerapp show --name "$(API_APP)" --resource-group "$(RESOURCE_GROUP)" --query id -o tsv 2>$null } catch { $null }
+          if (-not $exists) {
+            az containerapp create `
+              --name "$(API_APP)" `
+              --resource-group "$(RESOURCE_GROUP)" `
+              --environment "$(CONTAINER_ENV)" `
+              --image 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' `
+              --target-port "$(APP_PORT)" `
+              --ingress external `
+              --min-replicas 1 --max-replicas 3 `
+              --system-assigned `
+              --env-vars 'ASPNETCORE_ENVIRONMENT=Production' "ASPNETCORE_URLS=http://+:$(APP_PORT)"
+          }
+
+    - task: AzureCLI@2
+      displayName: Admin UI Container App
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $exists = try { az containerapp show --name "$(ADMIN_APP)" --resource-group "$(RESOURCE_GROUP)" --query id -o tsv 2>$null } catch { $null }
+          if (-not $exists) {
+            az containerapp create `
+              --name "$(ADMIN_APP)" `
+              --resource-group "$(RESOURCE_GROUP)" `
+              --environment "$(CONTAINER_ENV)" `
+              --image 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' `
+              --target-port "$(APP_PORT)" `
+              --ingress external `
+              --min-replicas 1 --max-replicas 2 `
+              --system-assigned `
+              --env-vars 'ASPNETCORE_ENVIRONMENT=Production' "ASPNETCORE_URLS=http://+:$(APP_PORT)"
+          }
+
+    - task: AzureCLI@2
+      displayName: Migration Container App Job
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $exists = try { az containerapp job show --name "$(MIGRATE_JOB)" --resource-group "$(RESOURCE_GROUP)" --query id -o tsv 2>$null } catch { $null }
+          if (-not $exists) {
+            az containerapp job create `
+              --name "$(MIGRATE_JOB)" `
+              --resource-group "$(RESOURCE_GROUP)" `
+              --environment "$(CONTAINER_ENV)" `
+              --trigger-type Manual `
+              --replica-timeout 600 `
+              --replica-retry-limit 0 `
+              --parallelism 1 `
+              --replica-completion-count 1 `
+              --image 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest' `
+              --cpu 0.5 --memory 1.0Gi `
+              --system-assigned
+          }
+
+  - job: Rbac
+    displayName: RBAC and secrets
+    dependsOn: IdentityApps
+    steps:
+
+    - task: AzureCLI@2
+      displayName: ACR pull + KV read for each app
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $kvId  = az keyvault show --name "$(KEYVAULT_NAME)" --resource-group "$(RESOURCE_GROUP)" --query id -o tsv
+          $acrId = az acr show --name "$(ACR_NAME)" --resource-group "$(RESOURCE_GROUP)" --query id -o tsv
+          $kvUri = "https://$(KEYVAULT_NAME).vault.azure.net"
+
+          $apps = @('$(STS_APP)', '$(API_APP)', '$(ADMIN_APP)', '$(MIGRATE_JOB)')
+          foreach ($app in $apps) {
+            $isJob   = $app -eq '$(MIGRATE_JOB)'
+            $getCmd  = if ($isJob) { 'containerapp job show' } else { 'containerapp show' }
+            $pid = az $getCmd.Split(' ') --name $app --resource-group "$(RESOURCE_GROUP)" --query "identity.principalId" -o tsv
+
+            # AcrPull
+            $acrPull = '7f951dda-4ed3-4680-a7ca-43fe172d538d'
+            $has = az role assignment list --assignee $pid --scope $acrId --role $acrPull --query "[0].id" -o tsv 2>$null
+            if (-not $has) {
+              az role assignment create --assignee $pid --scope $acrId --role $acrPull
+            }
+
+            # Key Vault Secrets User
+            if (-not $isJob) {
+              $kvUser = '4633458b-17de-408a-b874-0445c86b69e0'
+              $hasKv = az role assignment list --assignee $pid --scope $kvId --role $kvUser --query "[0].id" -o tsv 2>$null
+              if (-not $hasKv) {
+                az role assignment create --assignee $pid --scope $kvId --role $kvUser
+              }
+            }
+          }
+
+          # Wire ACR managed identity auth and Key Vault secret references.
+          # 30 s propagation delay before registry set (same as centauri.website).
+          Start-Sleep -Seconds 30
+
+          foreach ($app in @('$(STS_APP)', '$(API_APP)', '$(ADMIN_APP)')) {
+            az containerapp registry set `
+              --name $app --resource-group "$(RESOURCE_GROUP)" `
+              --server "$(ACR_NAME).azurecr.io" --identity system
+
+            # Postgres connection string as a Key Vault–backed secret reference
+            az containerapp secret set --name $app --resource-group "$(RESOURCE_GROUP)" `
+              --secrets "postgres-connection=keyvaultref:$kvUri/secrets/$(KV_SECRET_POSTGRES),identityref:system"
+          }
+
+          # Migration job: registry only (it reads connection string from env)
+          az containerapp job registry set `
+            --name "$(MIGRATE_JOB)" --resource-group "$(RESOURCE_GROUP)" `
+            --server "$(ACR_NAME).azurecr.io" --identity system
+
+    - task: AzureCLI@2
+      displayName: Configure app environment variables
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $kvUri = "https://$(KEYVAULT_NAME).vault.azure.net"
+
+          $stsFqdn = az containerapp show --name "$(STS_APP)" --resource-group "$(RESOURCE_GROUP)" `
+            --query "properties.configuration.ingress.fqdn" -o tsv
+          $apiFqdn = az containerapp show --name "$(API_APP)" --resource-group "$(RESOURCE_GROUP)" `
+            --query "properties.configuration.ingress.fqdn" -o tsv
+
+          # Shared connection string env vars (same values across all three apps).
+          # Key names match appsettings.json in each service.
+          $pgVars = @(
+            'ConnectionStrings__ConfigurationDbConnection=secretref:postgres-connection',
+            'ConnectionStrings__PersistedGrantDbConnection=secretref:postgres-connection',
+            'ConnectionStrings__IdentityDbConnection=secretref:postgres-connection',
+            'ConnectionStrings__AdminConfigurationDbConnection=secretref:postgres-connection',
+            'ConnectionStrings__AdminAuditLogDbConnection=secretref:postgres-connection',
+            'ConnectionStrings__AdminLogDbConnection=secretref:postgres-connection',
+            'ConnectionStrings__DataProtectionDbConnection=secretref:postgres-connection'
+          )
+
+          # STS — public-facing identity provider
+          az containerapp update --name "$(STS_APP)" --resource-group "$(RESOURCE_GROUP)" `
+            --set-env-vars (@(
+              'ASPNETCORE_ENVIRONMENT=Production',
+              "ASPNETCORE_URLS=http://+:$(APP_PORT)",
+              "AdminConfiguration__IdentityAdminBaseUrl=https://$(ADMIN_FQDN)",
+              "Branding__ApplicationName=Centauri Identity"
+            ) + $pgVars)
+
+          # Admin API — management API, clients authenticate with STS
+          az containerapp secret set --name "$(API_APP)" --resource-group "$(RESOURCE_GROUP)" `
+            --secrets "admin-client-secret=keyvaultref:$kvUri/secrets/$(KV_SECRET_ADMIN_CLIENT),identityref:system"
+
+          az containerapp update --name "$(API_APP)" --resource-group "$(RESOURCE_GROUP)" `
+            --set-env-vars (@(
+              'ASPNETCORE_ENVIRONMENT=Production',
+              "ASPNETCORE_URLS=http://+:$(APP_PORT)",
+              "AdminApiConfiguration__IdentityServerBaseUrl=https://$stsFqdn",
+              "AdminApiConfiguration__OidcSwaggerUIClientId=centauri_admin_api_swaggerui",
+              'AdminApiConfiguration__AdministrationRole=centauri-admin',
+              'AdminApiConfiguration__ApiSecret=secretref:admin-client-secret'
+            ) + $pgVars)
+
+          # Admin UI — Razor/SPA host, authenticates via STS and calls Admin API
+          az containerapp update --name "$(ADMIN_APP)" --resource-group "$(RESOURCE_GROUP)" `
+            --set-env-vars (@(
+              'ASPNETCORE_ENVIRONMENT=Production',
+              "ASPNETCORE_URLS=http://+:$(APP_PORT)",
+              "AdminConfiguration__IdentityAdminBaseUrl=https://$(ADMIN_FQDN)",
+              "AdminConfiguration__IdentityServerBaseUrl=https://$stsFqdn",
+              "AdminConfiguration__IdentityAdminApiBaseUrl=https://$apiFqdn",
+              "Branding__ApplicationName=Centauri Identity"
+            ) + $pgVars)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+- stage: Build
+  displayName: Build images
+  dependsOn: Provision
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  jobs:
+
+  - job: BuildImages
+    displayName: ACR cloud build
+    steps:
+    - checkout: self
+
+    - task: AzureCLI@2
+      displayName: Build STS image
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          az acr build `
+            --registry "$(ACR_NAME)" `
+            --image "$(STS_IMAGE):$(Build.BuildId)" `
+            --image "$(STS_IMAGE):latest" `
+            --file "src/Skoruba.Duende.IdentityServer.STS.Identity/Dockerfile" `
+            .
+
+    - task: AzureCLI@2
+      displayName: Build Admin API image
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          az acr build `
+            --registry "$(ACR_NAME)" `
+            --image "$(API_IMAGE):$(Build.BuildId)" `
+            --image "$(API_IMAGE):latest" `
+            --file "src/Skoruba.Duende.IdentityServer.Admin.Api/Dockerfile" `
+            .
+
+    - task: AzureCLI@2
+      displayName: Build Admin UI image
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          az acr build `
+            --registry "$(ACR_NAME)" `
+            --image "$(ADMIN_IMAGE):$(Build.BuildId)" `
+            --image "$(ADMIN_IMAGE):latest" `
+            --file "src/Skoruba.Duende.IdentityServer.Admin/Dockerfile" `
+            .
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+- stage: Migrate
+  displayName: Database migrations
+  dependsOn: Build
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  jobs:
+
+  - job: RunMigrations
+    displayName: EF Core migrations (all 7 contexts)
+    steps:
+    - checkout: self
+
+    - task: UseDotNet@2
+      displayName: Install .NET 10 SDK
+      inputs:
+        packageType: sdk
+        version: '10.0.x'
+      retryCountOnTaskFailure: 3
+
+    - script: |
+        dotnet tool install --global dotnet-ef
+        dotnet restore Skoruba.Duende.IdentityServer.Admin.sln --source https://api.nuget.org/v3/index.json
+      displayName: Restore tools and packages
+      env:
+        DOTNET_NOLOGO: $(DOTNET_NOLOGO)
+
+    - task: AzureCLI@2
+      displayName: Resolve connection string from Key Vault
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $cs = az keyvault secret show `
+            --vault-name "$(KEYVAULT_NAME)" --name "$(KV_SECRET_POSTGRES)" `
+            --query value -o tsv
+          # Expose as a secret pipeline variable for the migration steps below
+          Write-Host "##vso[task.setvariable variable=MIGRATE_CS;issecret=true]$cs"
+
+    # All seven migration steps use Admin.Api as the startup project (it owns the
+    # DI graph the design-time factory needs) and override the connection strings
+    # and ProviderType with environment variables so appsettings.json is not edited.
+    # Connection string key names match those in Admin.Api/appsettings.json.
+
+    - script: |
+        dotnet ef database update \
+          --project src/Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL \
+          --startup-project src/Skoruba.Duende.IdentityServer.Admin.Api \
+          --context AdminConfigurationDbContext
+      displayName: 'Migrate: AdminConfigurationDbContext (tenancy tables)'
+      env:
+        ConnectionStrings__AdminConfigurationDbConnection: $(MIGRATE_CS)
+        ProviderType: PostgreSQL
+
+    - script: |
+        dotnet ef database update \
+          --project src/Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL \
+          --startup-project src/Skoruba.Duende.IdentityServer.Admin.Api \
+          --context IdentityServerConfigurationDbContext
+      displayName: 'Migrate: IdentityServerConfigurationDbContext (Clients + ProjectId)'
+      env:
+        ConnectionStrings__ConfigurationDbConnection: $(MIGRATE_CS)
+        ProviderType: PostgreSQL
+
+    - script: |
+        dotnet ef database update \
+          --project src/Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL \
+          --startup-project src/Skoruba.Duende.IdentityServer.Admin.Api \
+          --context IdentityServerPersistedGrantDbContext
+      displayName: 'Migrate: IdentityServerPersistedGrantDbContext (grants/keys)'
+      env:
+        ConnectionStrings__PersistedGrantDbConnection: $(MIGRATE_CS)
+        ProviderType: PostgreSQL
+
+    - script: |
+        dotnet ef database update \
+          --project src/Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL \
+          --startup-project src/Skoruba.Duende.IdentityServer.Admin.Api \
+          --context AdminIdentityDbContext
+      displayName: 'Migrate: AdminIdentityDbContext (ASP.NET Identity users/roles)'
+      env:
+        ConnectionStrings__IdentityDbConnection: $(MIGRATE_CS)
+        ProviderType: PostgreSQL
+
+    - script: |
+        dotnet ef database update \
+          --project src/Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL \
+          --startup-project src/Skoruba.Duende.IdentityServer.Admin.Api \
+          --context AdminAuditLogDbContext
+      displayName: 'Migrate: AdminAuditLogDbContext (audit trail)'
+      env:
+        ConnectionStrings__AdminAuditLogDbConnection: $(MIGRATE_CS)
+        ProviderType: PostgreSQL
+
+    - script: |
+        dotnet ef database update \
+          --project src/Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL \
+          --startup-project src/Skoruba.Duende.IdentityServer.Admin.Api \
+          --context AdminLogDbContext
+      displayName: 'Migrate: AdminLogDbContext (Serilog sink)'
+      env:
+        ConnectionStrings__AdminLogDbConnection: $(MIGRATE_CS)
+        ProviderType: PostgreSQL
+
+    - script: |
+        dotnet ef database update \
+          --project src/Skoruba.Duende.IdentityServer.Admin.EntityFramework.PostgreSQL \
+          --startup-project src/Skoruba.Duende.IdentityServer.Admin.Api \
+          --context IdentityServerDataProtectionDbContext
+      displayName: 'Migrate: IdentityServerDataProtectionDbContext (DP keys)'
+      env:
+        ConnectionStrings__DataProtectionDbConnection: $(MIGRATE_CS)
+        ProviderType: PostgreSQL
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+- stage: Deploy
+  displayName: Deploy
+  dependsOn: Migrate
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  jobs:
+
+  - job: DeployApps
+    displayName: Update Container Apps
+    steps:
+
+    - task: AzureCLI@2
+      displayName: Deploy STS
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          az containerapp update `
+            --name "$(STS_APP)" `
+            --resource-group "$(RESOURCE_GROUP)" `
+            --image "$(ACR_NAME).azurecr.io/$(STS_IMAGE):$(Build.BuildId)"
+
+    - task: AzureCLI@2
+      displayName: Deploy Admin API
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          az containerapp update `
+            --name "$(API_APP)" `
+            --resource-group "$(RESOURCE_GROUP)" `
+            --image "$(ACR_NAME).azurecr.io/$(API_IMAGE):$(Build.BuildId)"
+
+    - task: AzureCLI@2
+      displayName: Deploy Admin UI
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          az containerapp update `
+            --name "$(ADMIN_APP)" `
+            --resource-group "$(RESOURCE_GROUP)" `
+            --image "$(ACR_NAME).azurecr.io/$(ADMIN_IMAGE):$(Build.BuildId)"
+
+    - task: AzureCLI@2
+      displayName: Smoke check — STS health
+      inputs:
+        azureSubscription: $(AZURE_SERVICE_CONNECTION)
+        scriptType: pscore
+        scriptLocation: inlineScript
+        inlineScript: |
+          $ErrorActionPreference = 'Stop'
+          $fqdn = az containerapp show --name "$(STS_APP)" --resource-group "$(RESOURCE_GROUP)" `
+            --query "properties.configuration.ingress.fqdn" -o tsv
+          $url = "https://$fqdn/.well-known/openid-configuration"
+          Write-Host "Smoke check: $url"
+          for ($i = 0; $i -lt 10; $i++) {
+            try {
+              $r = Invoke-RestMethod -Uri $url -TimeoutSec 10
+              if ($r.issuer) { Write-Host "STS is healthy (issuer: $($r.issuer))"; exit 0 }
+            } catch {}
+            Write-Host "Waiting… ($($i+1)/10)"
+            Start-Sleep -Seconds 15
+          }
+          Write-Error "STS did not become healthy in time"
