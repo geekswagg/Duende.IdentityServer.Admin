@@ -1,0 +1,115 @@
+name: $(Build.BuildId)
+
+trigger:
+  branches:
+    include:
+      - main
+      - release/*
+  paths:
+    exclude:
+      - '*.md'
+
+pr:
+  branches:
+    include:
+      - main
+      - release/*
+
+variables:
+  DOTNET_NOLOGO: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+  buildConfiguration: Release
+
+stages:
+  - stage: Build
+    displayName: Build & Test
+    jobs:
+      - job: dotnet_build_test
+        displayName: .NET build & test
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - checkout: self
+
+          - task: UseDotNet@2
+            displayName: Setup .NET
+            inputs:
+              packageType: sdk
+              version: 10.0.x
+
+          - script: dotnet --info
+            displayName: dotnet info
+
+          - script: dotnet restore Skoruba.Duende.IdentityServer.Admin.sln
+            displayName: Restore
+
+          - script: dotnet build Skoruba.Duende.IdentityServer.Admin.sln --configuration $(buildConfiguration) --no-restore
+            displayName: Build
+
+          - script: dotnet test Skoruba.Duende.IdentityServer.Admin.sln --configuration $(buildConfiguration) --no-build --no-restore
+            displayName: Test
+
+      - job: spa_build
+        displayName: SPA type-check & build
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - checkout: self
+
+          - task: UseNodeV1@1
+            displayName: Setup Node.js
+            inputs:
+              version: '20.x'
+
+          - script: npm ci && npm test
+            displayName: STS JS tests
+            workingDirectory: tests/Skoruba.Duende.IdentityServer.STS.Identity.ClientTests
+
+          - script: npm ci && npm run lint && npm run build
+            displayName: UI lint+build
+            workingDirectory: src/Skoruba.Duende.IdentityServer.Admin.UI.Client
+
+  - stage: SecurityScan
+    displayName: Security Scan
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - job: snyk_scan
+        displayName: Snyk vulnerability scan
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - checkout: self
+
+          - task: UseDotNet@2
+            displayName: Setup .NET
+            inputs:
+              packageType: sdk
+              version: 10.0.x
+
+          - script: dotnet restore Skoruba.Duende.IdentityServer.Admin.sln
+            displayName: Restore
+
+          - task: SnykSecurityScan@1
+            displayName: Snyk .NET scan
+            inputs:
+              serviceConnectionEndpoint: snyk
+              testType: app
+              targetFile: Skoruba.Duende.IdentityServer.Admin.sln
+              failOnIssues: false
+              projectName: $(Build.Repository.Name)
+              organization: $(SNYK_ORG_ID)
+
+          - task: UseNodeV1@1
+            displayName: Setup Node.js for Snyk
+            inputs:
+              version: '20.x'
+
+          - script: |
+              npm install -g snyk
+              snyk auth $(SNYK_TOKEN)
+              snyk test --all-projects || true
+            displayName: Snyk Node.js scan
+            workingDirectory: src/Skoruba.Duende.IdentityServer.Admin.UI.Client
+            env:
+              SNYK_TOKEN: $(SNYK_TOKEN)
